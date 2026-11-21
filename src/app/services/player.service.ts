@@ -1,4 +1,6 @@
 import { Injectable, NgZone, computed, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject } from 'rxjs';
 
 declare global {
   interface Window { YT: any; onYouTubeIframeAPIReady: () => void; }
@@ -9,11 +11,12 @@ export interface Musica { id: number | string; titulo: string; artista?: string;
 export const getVideoId = (url = ''): string | undefined =>
   url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1];
 
-const CURRENT_PLAYLIST_CACHE_KEY = 'arquivo-sombrio.current-playlist';
+const CURRENT_QUEUE_CACHE_KEY = 'arquivo-sombrio.current-queue';
 
-interface CachedPlaylist {
+interface CachedQueue {
   queue: Musica[];
   index: number;
+  current?: Musica | null;
 }
 
 function isMusica(value: unknown): value is Musica {
@@ -28,13 +31,14 @@ function isMusica(value: unknown): value is Musica {
   );
 }
 
-function isCachedPlaylist(value: unknown): value is CachedPlaylist {
+function isCachedQueue(value: unknown): value is CachedQueue {
   if (typeof value !== 'object' || value === null) return false;
   const cached = value as Record<string, unknown>;
 
   return Array.isArray(cached['queue']) &&
     cached['queue'].every(isMusica) &&
-    typeof cached['index'] === 'number';
+    typeof cached['index'] === 'number' &&
+    (cached['current'] === undefined || cached['current'] === null || isMusica(cached['current']));
 }
 
 @Injectable({ providedIn: 'root' })
@@ -51,9 +55,15 @@ export class PlayerService {
   readonly currentTime = signal(0);
   readonly duration = signal(0);
   readonly volume = signal(60);
-  readonly current = computed(() => this.queue()[this.index()] ?? null);
+  private readonly currentSubject = new BehaviorSubject<Musica | null>(null);
+  readonly current$ = this.currentSubject.asObservable();
+  readonly current = toSignal(this.current$, { initialValue: null });
 
   constructor(private zone: NgZone) {}
+
+  private setCurrent(musica: Musica | null): void {
+    this.currentSubject.next(musica);
+  }
 
   /** Chamado uma vez pelo PlayerBar, com o id do elemento que hospeda o iframe */
   async init(elementId: string): Promise<void> {
@@ -113,26 +123,27 @@ export class PlayerService {
     const musica = this.current();
     const id = getVideoId(musica?.link);
     if (!musica || !id) {
-      this.cachePlaylist();
+      this.cacheQueue();
       return;
     }
 
-    this.cachePlaylist();
+    this.cacheQueue();
     if (this.ready && id) {
       this.currentTime.set(0);
       this.yt.loadVideoById(id);
     }
   }
 
-  private cachePlaylist(): void {
+  private cacheQueue(): void {
     try {
-      const cached: CachedPlaylist = {
+      const cached: CachedQueue = {
         queue: this.queue(),
         index: this.index(),
+        current: this.current(),
       };
-      window.localStorage.setItem(CURRENT_PLAYLIST_CACHE_KEY, JSON.stringify(cached));
+      window.localStorage.setItem(CURRENT_QUEUE_CACHE_KEY, JSON.stringify(cached));
     } catch (error) {
-      console.error('Não foi possível salvar a playlist atual no cache.', error);
+      console.error('Não foi possível salvar a fila atual no cache.', error);
     }
   }
 
@@ -141,40 +152,49 @@ export class PlayerService {
   restoreCurrent(): void {
     let cached: string | null;
     try {
-      cached = window.localStorage.getItem(CURRENT_PLAYLIST_CACHE_KEY);
+      cached = window.localStorage.getItem(CURRENT_QUEUE_CACHE_KEY);
     } catch (error) {
-      console.error('Não foi possível acessar o cache da playlist atual.', error);
+      console.error('Não foi possível acessar o cache da fila atual.', error);
       return;
     }
     if (!cached) return;
 
-    let playlist: unknown;
+    let _queue: unknown;
     try {
-      playlist = JSON.parse(cached);
+      _queue = JSON.parse(cached);
     } catch (error) {
-      console.error('Não foi possível ler a playlist salva no cache.', error);
+      console.error('Não foi possível ler a fila salva no cache.', error);
       return;
     }
 
-    if (!isCachedPlaylist(playlist)) {
-      console.warn('A playlist salva no cache possui um formato inválido.');
+    if (!isCachedQueue(_queue)) {
+      console.warn('A fila salva no cache possui um formato inválido.');
       return;
     }
 
     const queue: Musica[] = [];
-    for (const musica of playlist.queue) {
+    for (const musica of _queue.queue) {
       const videoId = getVideoId(musica.link);
       if (videoId) queue.push({ ...musica, id: videoId });
     }
 
-    if (!queue.length) {
-      console.warn('A playlist salva no cache não contém links válidos do YouTube.');
+    const index = _queue.index >= 0 && _queue.index < queue.length ? _queue.index : 0;
+    const cachedCurrent = _queue.current;
+    const cachedVideoId = cachedCurrent ? getVideoId(cachedCurrent.link) : undefined;
+    const restoredCurrent = cachedCurrent && cachedVideoId
+      ? queue.find((musica) => getVideoId(musica.link) === cachedVideoId) ??
+        { ...cachedCurrent, id: cachedVideoId }
+      : queue[index] ?? null;
+
+    if (!restoredCurrent) {
+      console.warn('A fila salva no cache não contém links válidos do YouTube.');
       return;
     }
 
-    const index = playlist.index >= 0 && playlist.index < queue.length ? playlist.index : 0;
+    const currentIndex = queue.indexOf(restoredCurrent);
     this.queue.set(queue);
-    this.index.set(index);
+    this.index.set(currentIndex);
+    this.setCurrent(restoredCurrent);
     this.loadCurrent();
   }
 
@@ -190,7 +210,7 @@ export class PlayerService {
     }
 
     let alterou = false;
-    const fila = this.queue().map((musica) => {
+    const completarMetadados = (musica: Musica): Musica => {
       const id = getVideoId(musica.link);
       const metadados = id ? metadadosPorVideo.get(id) : undefined;
       if (!metadados) return musica;
@@ -201,17 +221,26 @@ export class PlayerService {
 
       alterou = true;
       return { ...musica, titulo, artista };
-    });
+    };
+    const filaOriginal = this.queue();
+    const fila = filaOriginal.map(completarMetadados);
+    const atual = this.current();
+    const indiceAtualNaFila = atual ? filaOriginal.indexOf(atual) : -1;
+    let atualAtualizada = atual;
+    if (atual && indiceAtualNaFila >= 0) atualAtualizada = fila[indiceAtualNaFila];
+    else if (atual) atualAtualizada = completarMetadados(atual);
 
     if (alterou) {
       this.queue.set(fila);
-      this.cachePlaylist();
+      this.setCurrent(atualAtualizada);
+      this.cacheQueue();
     }
   }
 
   playQueue(list: Musica[], i: number) {
     this.queue.set(list);
     this.index.set(i);
+    this.setCurrent(list[i] ?? null);
     this.loadCurrent();
   }
 
@@ -221,15 +250,19 @@ export class PlayerService {
 
   next() {
     const n = this.queue().length;
-    if (n <= 1) return;
-    this.index.update((i) => (i + 1) % n);
+    if (n === 0 || (n <= 1 && this.index() >= 0)) return;
+    const index = this.index() < 0 ? 0 : (this.index() + 1) % n;
+    this.index.set(index);
+    this.setCurrent(this.queue()[index]);
     this.loadCurrent();
   }
 
   prev() {
     const n = this.queue().length;
-    if (this.currentTime() > 3 || n <= 1) return this.seek(0);
-    this.index.update((i) => (i - 1 + n) % n);
+    if (this.currentTime() > 3 || n <= 1 || this.index() < 0) return this.seek(0);
+    const index = (this.index() - 1 + n) % n;
+    this.index.set(index);
+    this.setCurrent(this.queue()[index]);
     this.loadCurrent();
   }
 
@@ -262,7 +295,7 @@ export class PlayerService {
 
     // clicou na música que já está carregada: alterna play/pause
     if (videoId === this.currentVideoId()) {
-      this.cachePlaylist();
+      this.cacheQueue();
       this.toggle();
       return true;
     }
@@ -271,16 +304,14 @@ export class PlayerService {
     const existente = this.queue().findIndex((m) => getVideoId(m.link) === videoId);
     if (existente >= 0) {
       this.index.set(existente);
+      this.setCurrent(this.queue()[existente]);
       this.loadCurrent();
       return true;
     }
 
-    // não está na fila: adiciona ao fim e toca
-    this.queue.update((q) => [
-      ...q,
-      { id: videoId, titulo: info.titulo ?? '', artista: info.artista ?? '', link },
-    ]);
-    this.index.set(this.queue().length - 1);
+    // reproduz links avulsos sem adicioná-los à fila
+    this.index.set(-1);
+    this.setCurrent({ id: videoId, titulo: info.titulo ?? '', artista: info.artista ?? '', link });
     this.loadCurrent();
     return true;
   }
@@ -301,11 +332,12 @@ export class PlayerService {
       { id: videoId, titulo: info.titulo ?? '', artista: info.artista ?? '', link },
     ]);
 
-    if (this.index() < 0) {
+    if (!this.current()) {
       this.index.set(0);
+      this.setCurrent(this.queue()[0]);
       this.loadCurrent();
     } else {
-      this.cachePlaylist();
+      this.cacheQueue();
     }
     return true;
   }
@@ -316,21 +348,28 @@ export class PlayerService {
     if (indice < 0 || indice >= fila.length) return;
 
     const atual = this.current();
+    const indiceAtual = atual ? fila.indexOf(atual) : -1;
     const nova = fila.filter((_, i) => i !== indice);
     this.queue.set(nova);
 
     if (!nova.length) {
       this.index.set(-1);
-      this.cachePlaylist();
+      if (indiceAtual >= 0) this.setCurrent(null);
+      this.cacheQueue();
       return;
     }
-    if (atual && nova.includes(atual)) {
+    if (indiceAtual >= 0 && atual && nova.includes(atual)) {
       this.index.set(nova.indexOf(atual));
-      this.cachePlaylist();
-    } else {
+      this.cacheQueue();
+    } else if (indiceAtual >= 0) {
       // a música atual foi removida: toca a que ficou na mesma posição
-      this.index.set(Math.min(indice, nova.length - 1));
+      const novoIndice = Math.min(indice, nova.length - 1);
+      this.index.set(novoIndice);
+      this.setCurrent(nova[novoIndice]);
       this.loadCurrent();
+    } else {
+      this.index.set(-1);
+      this.cacheQueue();
     }
   }
 
@@ -340,13 +379,12 @@ export class PlayerService {
     if (de === para || de < 0 || para < 0 || de >= fila.length || para >= fila.length) return;
 
     const atual = this.current();
+    const indiceAtual = atual ? fila.indexOf(atual) : -1;
     const [item] = fila.splice(de, 1);
     fila.splice(para, 0, item);
     this.queue.set(fila);
-    if (atual) {
-      this.index.set(fila.indexOf(atual));
-      this.cachePlaylist();
-    }
+    this.index.set(indiceAtual >= 0 && atual ? fila.indexOf(atual) : -1);
+    this.cacheQueue();
   }
 
   // 3. Verifica se um link é o que está tocando (para o destaque)
