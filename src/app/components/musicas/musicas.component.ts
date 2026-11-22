@@ -1,5 +1,5 @@
 import { Component, Input, inject } from '@angular/core';
-import { Musica, PlayerService } from '../../services/player.service';
+import { MusicaPlayer, PlayerService } from '../../services/player.service';
 
 @Component({
   selector: 'app-musicas',
@@ -23,6 +23,6 @@ import { Musica, PlayerService } from '../../services/player.service';
   `],
 })
 export class MusicasComponent {
-  @Input({ required: true }) musicas: Musica[] = [];
+  @Input({ required: true }) musicas: MusicaPlayer[] = [];
   player = inject(PlayerService);
 }

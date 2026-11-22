@@ -13,6 +13,12 @@
         <button type="button" class="playlist-toggle" (click)="abrirPlaylist()"
             [attr.aria-expanded]="playlistAberta" aria-controls="playlist-modal"
             aria-label="Abrir playlist" title="Playlist">☷</button>
+        <button type="button" class="playlists-toggle" (click)="abrirPlaylistsModal()"
+            [attr.aria-expanded]="playlistsAberta" aria-controls="playlists-modal"
+            aria-label="Gerenciar playlists" title="Gerenciar playlists">♫</button>
+        <button type="button" class="playlist-save-toggle" (click)="alternarMusicaAtualNaPlaylist()"
+            [disabled]="musicaAtualSemPlaylist" [attr.aria-label]="rotuloMusicaAtualNaPlaylist"
+            [title]="rotuloMusicaAtualNaPlaylist">{{ iconeMusicaAtualNaPlaylist }}</button>
         <button type="button" class="video-toggle" (click)="abrirVideo()" [disabled]="!player.current()"
             aria-label="Abrir vídeo da música atual" title="Abrir vídeo">▣</button>
 
@@ -74,6 +80,49 @@
                 [mensagemCabecalho]="mensagemAleatorias"
                 (reordenar)="reordenarFila($event)"
             ></app-subsections>
+        }
+    </div>
+
+    <div #playlistsModal id="playlists-modal" class="playlists-modal" [class.aberto]="playlistsAberta"
+        [style.left.px]="playlistsModalLeft" [style.top.px]="playlistsModalTop"
+        [style.right]="playlistsModalLeft === null ? '1rem' : 'auto'"
+        [style.bottom]="playlistsModalTop === null ? '10rem' : 'auto'"
+        role="dialog" aria-label="Gerenciar playlists" [attr.aria-hidden]="!playlistsAberta">
+        @if (playlistsAberta) {
+            <div class="playlists-modal-header" (pointerdown)="iniciarArrastePlaylists($event)">
+                <span>Playlists · {{ playlists().length }}</span>
+                <button type="button" class="playlists-close" (click)="fecharPlaylistsModal()"
+                    aria-label="Fechar playlists">×</button>
+            </div>
+            <div class="playlists-conteudo">
+                <div class="playlists-acoes">
+                    <button type="button" (click)="criarPlaylist()">Nova playlist</button>
+                    <button type="button" (click)="salvarFilaComoPlaylist()">Salvar fila como playlist</button>
+                    <button type="button" (click)="exportarPlaylistAtual()"
+                        [disabled]="!playlistAtual()">Exportar atual</button>
+                </div>
+                @if (mensagemPlaylists) {
+                    <p class="playlists-mensagem" role="status">{{ mensagemPlaylists }}</p>
+                }
+                <ul class="playlists-lista">
+                    @for (playlist of playlists(); track playlist.id) {
+                        <li [class.atual]="playlistAtual()?.id === playlist.id">
+                            <span class="playlist-nome">
+                                <strong>{{ playlist.nome }}</strong>
+                                <small>{{ playlist.musicas.length }} músicas</small>
+                            </span>
+                            <div class="playlist-botoes">
+                                <button type="button" (click)="abrirPlaylistSalva(playlist)">Abrir</button>
+                                <button type="button" (click)="renomearPlaylistSalva(playlist)">Renomear</button>
+                                <button type="button" (click)="exportarPlaylistSalva(playlist)">Exportar</button>
+                                <button type="button" class="deletar" (click)="deletarPlaylistSalva(playlist)">Deletar</button>
+                            </div>
+                        </li>
+                    } @empty {
+                        <li class="playlists-vazio">Nenhuma playlist criada.</li>
+                    }
+                </ul>
+            </div>
         }
     </div>
 </div>

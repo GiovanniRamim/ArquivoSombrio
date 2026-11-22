@@ -28,6 +28,7 @@
 /* Comandos centralizados, abaixo da barra de progresso. */
 .control-section {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
     gap: 0.5rem;
@@ -36,7 +37,10 @@
 .video-toggle,
 .video-close,
 .playlist-toggle,
-.playlist-close {
+.playlist-close,
+.playlists-toggle,
+.playlists-close,
+.playlist-save-toggle {
     border: 0;
     border-radius: 4px;
     background: #333;
@@ -50,20 +54,27 @@
     opacity: 0.5;
 }
 
-.playlist-modal {
+.playlist-save-toggle:disabled,
+.playlists-acoes button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.playlist-modal,
+.playlists-modal {
     position: relative;
     width: 1px;
     height: 1px;
 }
 
-.playlist-modal.aberto {
+.playlist-modal.aberto,
+.playlists-modal.aberto {
     position: fixed;
     right: 1rem;
     bottom: 10rem;
     z-index: 1100;
     display: flex;
     flex-direction: column;
-    width: min(380px, calc(100vw - 2rem));
     height: auto;
     max-height: min(70vh, 640px, calc(100vh - 11rem));
     overflow: hidden;
@@ -74,7 +85,16 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
-.playlist-modal-header {
+.playlist-modal.aberto {
+    width: min(380px, calc(100vw - 2rem));
+}
+
+.playlists-modal.aberto {
+    width: min(560px, calc(100vw - 2rem));
+}
+
+.playlist-modal-header,
+.playlists-modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -92,12 +112,97 @@
     overflow-y: auto;
 }
 
-.playlist-close {
+.playlist-close,
+.playlists-close {
     flex: 0 0 auto;
     width: 2rem;
     height: 2rem;
     font-size: 1.5rem;
     line-height: 1;
+}
+
+.playlists-conteudo {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.75rem;
+}
+
+.playlists-acoes,
+.playlist-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.playlists-acoes button,
+.playlist-botoes button {
+    padding: 0.4rem 0.55rem;
+    border: 1px solid #444;
+    border-radius: 5px;
+    background: #292929;
+    color: #fff;
+    cursor: pointer;
+}
+
+.playlists-acoes button:hover,
+.playlist-botoes button:hover {
+    background: #3a3a3a;
+}
+
+.playlists-mensagem {
+    margin: 0.65rem 0;
+    color: #9aa4b2;
+    font-size: 0.85rem;
+}
+
+.playlists-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.playlists-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem;
+    border: 1px solid #383838;
+    border-radius: 6px;
+}
+
+.playlists-lista li.atual {
+    border-color: #1f6feb;
+    background: #182b44;
+}
+
+.playlist-nome {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.2rem;
+}
+
+.playlist-nome strong {
+    overflow-wrap: anywhere;
+}
+
+.playlist-nome small,
+.playlists-vazio {
+    color: #9aa4b2;
+}
+
+.playlist-botoes button.deletar {
+    border-color: #9e2a35;
+    background: #7d1f2b;
+}
+
+.playlist-botoes button.deletar:hover {
+    background: #a42635;
 }
 
 .titulo {

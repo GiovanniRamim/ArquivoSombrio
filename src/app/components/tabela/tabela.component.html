@@ -32,11 +32,12 @@
                     *ngFor="let a of acoes"
                     type="button"
                     class="item-botao"
-                    [attr.aria-label]="a.rotulo"
+                    [attr.aria-label]="obterRotuloAcao(a, linha)"
+                    [disabled]="acaoDesabilitada(a, linha)"
                     (click)="a.executar(linha)"
                   >
-                    {{ a.icone }}
-                    <span class="tooltip" role="tooltip">{{ a.rotulo }}</span>
+                    {{ obterIconeAcao(a, linha) }}
+                    <span class="tooltip" role="tooltip">{{ obterRotuloAcao(a, linha) }}</span>
                   </button>
                 </ng-container>
                 <ng-template #acaoPadrao>

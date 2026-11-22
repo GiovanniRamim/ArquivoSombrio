@@ -10,9 +10,10 @@ export interface ItemSubsecao {
 
 /** Ação exibida ao lado de cada item (modo lista/playlist). */
 export interface AcaoSubsecao {
-  icone: string;
-  rotulo: string;
+  icone: string | ((indice: number) => string);
+  rotulo: string | ((indice: number) => string);
   executar: (indice: number) => void;
+  desabilitada?: (indice: number) => boolean;
 }
 
 @Component({
@@ -57,6 +58,18 @@ export class SubsectionsComponent {
   executarMenu(acao: AcaoSubsecao, indice: number): void {
     this.menuAberto = null;
     acao.executar(indice);
+  }
+
+  obterRotuloAcao(acao: AcaoSubsecao, indice: number): string {
+    return typeof acao.rotulo === 'function' ? acao.rotulo(indice) : acao.rotulo;
+  }
+
+  obterIconeAcao(acao: AcaoSubsecao, indice: number): string {
+    return typeof acao.icone === 'function' ? acao.icone(indice) : acao.icone;
+  }
+
+  acaoDesabilitada(acao: AcaoSubsecao, indice: number): boolean {
+    return acao.desabilitada?.(indice) ?? false;
   }
 
   iniciarArraste(indice: number, evento: DragEvent): void {

@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { TabelaComponent, AcaoLinha } from '../../components/tabela/tabela.component';
+import { Musica } from '../../models/musica.model';
+import { PlaylistService } from '../../services/playlist.service';
 import { PlayerService } from '../../services/player.service';
 
 @Component({
@@ -12,6 +14,7 @@ import { PlayerService } from '../../services/player.service';
 export class MusicaComponent {
   caminho = 'assets/musica.csv';
   musicPlayerService = inject(PlayerService);
+  private readonly playlistService = inject(PlaylistService);
 
   tocar = (musica: any) => {
     this.musicPlayerService.playLink(musica.Link, {
@@ -27,9 +30,37 @@ export class MusicaComponent {
     });
   };
 
+  alternarNaPlaylistAtual = (musica: Record<string, string>) => {
+    this.playlistService.alternarMusicaNaPlaylist(this.converterMusica(musica));
+  };
+
+  private converterMusica(musica: Record<string, string>): Musica {
+    return new Musica(
+      musica['Artista'] ?? '',
+      musica['Obra'] ?? musica['Nome'] ?? '',
+      musica['Link'] ?? '',
+    );
+  }
+
+  private rotuloPlaylistAtual(musica: Record<string, string>): string {
+    return this.playlistService.estaNaPlaylistAtual(this.converterMusica(musica))
+      ? 'Retirar da playlist atual'
+      : 'Adicionar à playlist atual';
+  }
+
+  private iconePlaylistAtual(musica: Record<string, string>): string {
+    return this.playlistService.estaNaPlaylistAtual(this.converterMusica(musica)) ? '−' : '＋';
+  }
+
   acoes: AcaoLinha[] = [
     { rotulo: 'Play', icone: '▶', executar: (linha) => this.tocar(linha) },
+    { rotulo: 'Acessar no YouTube', icone: '↗', executar: (linha) => window.open(linha['Link'], '_blank', 'noopener') },
+    {
+      rotulo: (linha) => this.rotuloPlaylistAtual(linha),
+      icone: (linha) => this.iconePlaylistAtual(linha),
+      executar: (linha) => this.alternarNaPlaylistAtual(linha),
+      desabilitada: () => !this.playlistService.obterPlaylistAtual(),
+    },
     { rotulo: 'Adicionar à fila', icone: '➕', executar: (linha) => this.adicionarNaPlaylist(linha) },
-    { rotulo: 'Acessar no YouTube', icone: '↗', executar: (linha) => window.open(linha.Link, '_blank', 'noopener') },
   ];
 }

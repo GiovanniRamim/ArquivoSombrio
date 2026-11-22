@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-export type ModalEmArraste = 'video' | 'playlist';
+export type ModalEmArraste = 'video' | 'playlist' | 'playlists';
 
 export interface EstadoArrasteModal {
   modal: ModalEmArraste;

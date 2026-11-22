@@ -33,15 +33,17 @@
           </span>
 
           <button *ngFor="let a of acoesItem" type="button" class="btn-item"
-                  [title]="a.rotulo" [attr.aria-label]="a.rotulo"
-                  (click)="a.executar(i)">{{ a.icone }}</button>
+                  [title]="obterRotuloAcao(a, i)" [attr.aria-label]="obterRotuloAcao(a, i)"
+                  [disabled]="acaoDesabilitada(a, i)"
+                  (click)="a.executar(i)">{{ obterIconeAcao(a, i) }}</button>
 
           <div class="menu-item">
             <button type="button" class="btn-item" aria-label="Mais opções"
                     (click)="alternarMenu(i)">⋯</button>
             <div class="menu-aberto" *ngIf="menuAberto === i">
-              <button *ngFor="let a of acoesMenu" type="button" (click)="executarMenu(a, i)">
-                {{ a.icone }} {{ a.rotulo }}
+              <button *ngFor="let a of acoesMenu" type="button"
+                      [disabled]="acaoDesabilitada(a, i)" (click)="executarMenu(a, i)">
+                {{ obterIconeAcao(a, i) }} {{ obterRotuloAcao(a, i) }}
               </button>
             </div>
           </div>

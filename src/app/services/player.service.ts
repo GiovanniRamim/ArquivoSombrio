@@ -6,7 +6,7 @@ declare global {
   interface Window { YT: any; onYouTubeIframeAPIReady: () => void; }
 }
 
-export interface Musica { id: number | string; titulo: string; artista?: string; link: string; }
+export interface MusicaPlayer { id: number | string; titulo: string; artista?: string; link: string; }
 
 export const getVideoId = (url = ''): string | undefined =>
   url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1];
@@ -14,12 +14,12 @@ export const getVideoId = (url = ''): string | undefined =>
 const CURRENT_QUEUE_CACHE_KEY = 'arquivo-sombrio.current-queue';
 
 interface CachedQueue {
-  queue: Musica[];
+  queue: MusicaPlayer[];
   index: number;
-  current?: Musica | null;
+  current?: MusicaPlayer | null;
 }
 
-function isMusica(value: unknown): value is Musica {
+function isMusica(value: unknown): value is MusicaPlayer {
   if (typeof value !== 'object' || value === null) return false;
   const musica = value as Record<string, unknown>;
 
@@ -49,19 +49,19 @@ export class PlayerService {
   private videoWidth = 640;
   private videoHeight = 360;
 
-  readonly queue = signal<Musica[]>([]);
+  readonly queue = signal<MusicaPlayer[]>([]);
   readonly index = signal(-1);
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
   readonly volume = signal(60);
-  private readonly currentSubject = new BehaviorSubject<Musica | null>(null);
+  private readonly currentSubject = new BehaviorSubject<MusicaPlayer | null>(null);
   readonly current$ = this.currentSubject.asObservable();
   readonly current = toSignal(this.current$, { initialValue: null });
 
   constructor(private zone: NgZone) {}
 
-  private setCurrent(musica: Musica | null): void {
+  private setCurrent(musica: MusicaPlayer | null): void {
     this.currentSubject.next(musica);
   }
 
@@ -172,7 +172,7 @@ export class PlayerService {
       return;
     }
 
-    const queue: Musica[] = [];
+    const queue: MusicaPlayer[] = [];
     for (const musica of _queue.queue) {
       const videoId = getVideoId(musica.link);
       if (videoId) queue.push({ ...musica, id: videoId });
@@ -210,7 +210,7 @@ export class PlayerService {
     }
 
     let alterou = false;
-    const completarMetadados = (musica: Musica): Musica => {
+    const completarMetadados = (musica: MusicaPlayer): MusicaPlayer => {
       const id = getVideoId(musica.link);
       const metadados = id ? metadadosPorVideo.get(id) : undefined;
       if (!metadados) return musica;
@@ -237,7 +237,7 @@ export class PlayerService {
     }
   }
 
-  playQueue(list: Musica[], i: number) {
+  playQueue(list: MusicaPlayer[], i: number) {
     this.queue.set(list);
     this.index.set(i);
     this.setCurrent(list[i] ?? null);

@@ -27,6 +27,29 @@ export class CSVService {
     return { colunas, linhas };
   }
 
+  exportarCSV(nomeArquivo: string, dados: TabelaDados): void {
+    const escaparCampo = (valor: string): string => {
+      const campo = String(valor ?? '');
+      return /[;"\r\n]/.test(campo) ? `"${campo.replace(/"/g, '""')}"` : campo;
+    };
+    const linhas = [
+      dados.colunas,
+      ...dados.linhas.map((linha) => dados.colunas.map((coluna) => linha[coluna] ?? '')),
+    ];
+    const conteudo = `\uFEFF${linhas.map((linha) => linha.map(escaparCampo).join(';')).join('\r\n')}`;
+    const nomeSeguro = nomeArquivo.trim().replace(/[<>:"/\\|?*]/g, '-') || 'playlist';
+    const nomeFinal = nomeSeguro.toLowerCase().endsWith('.csv') ? nomeSeguro : `${nomeSeguro}.csv`;
+    const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = nomeFinal;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
   private parseTexto(texto: string): string[][] {
     const primeiraLinha = texto.split(/\r?\n/)[0] ?? '';
     const separador = primeiraLinha.split(';').length > primeiraLinha.split(',').length ? ';' : ',';

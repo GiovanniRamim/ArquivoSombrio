@@ -10,6 +10,7 @@ describe('PlayerBarComponent', () => {
   let player: PlayerService;
 
   beforeEach(async () => {
+    window.sessionStorage.removeItem('arquivo-sombrio.playlists');
     dataService = jasmine.createSpyObj<DataService>('DataService', ['extrair']);
     dataService.extrair.and.resolveTo({ colunas: [], linhas: [] });
     await TestBed.configureTestingModule({
@@ -30,6 +31,7 @@ describe('PlayerBarComponent', () => {
 
   afterEach(() => {
     window.localStorage.removeItem('arquivo-sombrio.current-queue');
+    window.sessionStorage.removeItem('arquivo-sombrio.playlists');
   });
 
   it('should create', () => {

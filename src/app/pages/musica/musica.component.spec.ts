@@ -9,6 +9,7 @@ describe('MusicaComponent', () => {
 
   beforeEach(() => {
     window.localStorage.removeItem(cacheKey);
+    window.sessionStorage.removeItem('arquivo-sombrio.playlists');
     TestBed.configureTestingModule({
       providers: [PlayerService],
     });
@@ -18,6 +19,7 @@ describe('MusicaComponent', () => {
 
   afterEach(() => {
     window.localStorage.removeItem(cacheKey);
+    window.sessionStorage.removeItem('arquivo-sombrio.playlists');
   });
 
   it('adds a song to the player queue with its metadata', () => {

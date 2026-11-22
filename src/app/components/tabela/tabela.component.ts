@@ -5,9 +5,10 @@ import { TabelaDados } from '../../models/tabela-dados.model';
 
 /** Ação exibida em cada linha da tabela. */
 export interface AcaoLinha {
-  rotulo: string;
-  icone: string;
-  executar: (linha: any) => void;
+  rotulo: string | ((linha: Record<string, string>) => string);
+  icone: string | ((linha: Record<string, string>) => string);
+  executar: (linha: Record<string, string>) => void;
+  desabilitada?: (linha: Record<string, string>) => boolean;
 }
 
 @Component({
@@ -115,5 +116,17 @@ export class TabelaComponent implements OnChanges {
 
   executeCustomAction(linha: any) {
     this.acao(linha);
+  }
+
+  obterRotuloAcao(acao: AcaoLinha, linha: Record<string, string>): string {
+    return typeof acao.rotulo === 'function' ? acao.rotulo(linha) : acao.rotulo;
+  }
+
+  obterIconeAcao(acao: AcaoLinha, linha: Record<string, string>): string {
+    return typeof acao.icone === 'function' ? acao.icone(linha) : acao.icone;
+  }
+
+  acaoDesabilitada(acao: AcaoLinha, linha: Record<string, string>): boolean {
+    return acao.desabilitada?.(linha) ?? false;
   }
 }
