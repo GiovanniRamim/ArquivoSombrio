@@ -1,0 +1,108 @@
+import { Component, ElementRef, HostBinding, HostListener } from '@angular/core';
+
+@Component({
+  selector: 'app-modal',
+  standalone: true,
+  imports: [],
+  templateUrl: './modal.component.html',
+  styleUrl: './modal.component.css',
+})
+export class ModalComponent {
+  /** Indica se o modal está visível. */
+  aberto = false;
+
+  /** Posição em pixels após arraste; `null` mantém a posição padrão do CSS. */
+  esquerda: number | null = null;
+  topo: number | null = null;
+
+  private arrastando = false;
+  private deslocamentoX = 0;
+  private deslocamentoY = 0;
+
+  constructor(private readonly elemento: ElementRef<HTMLElement>) {}
+
+  /** Classe `aberto` aplicada ao próprio host, usada pelo CSS de quem projeta conteúdo. */
+  @HostBinding('class.aberto')
+  get estaAberto(): boolean {
+    return this.aberto;
+  }
+
+  @HostBinding('style.left.px')
+  get esquerdaEstilo(): number | null {
+    return this.esquerda;
+  }
+
+  @HostBinding('style.top.px')
+  get topoEstilo(): number | null {
+    return this.topo;
+  }
+
+  @HostBinding('style.right')
+  get direitaEstilo(): string | null {
+    return this.esquerda === null ? null : 'auto';
+  }
+
+  @HostBinding('style.bottom')
+  get inferiorEstilo(): string | null {
+    return this.topo === null ? null : 'auto';
+  }
+
+  /** Abre o modal e garante que ele esteja dentro da janela. */
+  abrir(): void {
+    this.aberto = true;
+    this.ajustarParaJanela();
+  }
+
+  /** Fecha o modal e restaura a posição padrão. */
+  fechar(): void {
+    this.aberto = false;
+    this.arrastando = false;
+    this.esquerda = null;
+    this.topo = null;
+  }
+
+  /** Inicia o arraste ao pressionar o cabeçalho (ignora cliques em botões). */
+  aoPressionar(evento: PointerEvent): void {
+    if (evento.button !== 0) return;
+    if (evento.target instanceof Element && evento.target.closest('button')) return;
+
+    const bounds = this.elemento.nativeElement.getBoundingClientRect();
+    this.esquerda = bounds.left;
+    this.topo = bounds.top;
+    this.deslocamentoX = evento.clientX - bounds.left;
+    this.deslocamentoY = evento.clientY - bounds.top;
+    this.arrastando = true;
+
+    if (evento.currentTarget instanceof HTMLElement) {
+      evento.currentTarget.setPointerCapture(evento.pointerId);
+    }
+    evento.preventDefault();
+  }
+
+  @HostListener('document:pointermove', ['$event'])
+  mover(evento: PointerEvent): void {
+    if (!this.arrastando || !this.aberto) return;
+
+    const bounds = this.elemento.nativeElement.getBoundingClientRect();
+    this.esquerda = this.limitar(evento.clientX - this.deslocamentoX, window.innerWidth - bounds.width);
+    this.topo = this.limitar(evento.clientY - this.deslocamentoY, window.innerHeight - bounds.height);
+  }
+
+  @HostListener('document:pointerup')
+  parar(): void {
+    this.arrastando = false;
+  }
+
+  @HostListener('window:resize')
+  ajustarParaJanela(): void {
+    if (!this.aberto || this.esquerda === null || this.topo === null) return;
+
+    const bounds = this.elemento.nativeElement.getBoundingClientRect();
+    this.esquerda = this.limitar(this.esquerda, window.innerWidth - bounds.width);
+    this.topo = this.limitar(this.topo, window.innerHeight - bounds.height);
+  }
+
+  private limitar(valor: number, maximo: number): number {
+    return Math.min(Math.max(0, maximo), Math.max(0, valor));
+  }
+}

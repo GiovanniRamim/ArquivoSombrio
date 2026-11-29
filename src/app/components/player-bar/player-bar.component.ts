@@ -1,9 +1,9 @@
-import { AfterViewInit, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, HostListener, ViewChild, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SubsectionsComponent, ItemSubsecao, AcaoSubsecao } from '../subsections/subsections.component';
 import { DataService } from '../../services/data.service';
 import { getVideoId, PlayerService } from '../../services/player.service';
-import { ModalDragService } from '../../services/modal-drag.service';
+import { ModalComponent } from '../../ui/components/modal/modal.component';
 import { Musica } from '../../models/musica.model';
 import { Playlist } from '../../models/playlist.model';
 import { PlaylistService } from '../../services/playlist.service';
@@ -11,7 +11,7 @@ import { PlaylistService } from '../../services/playlist.service';
 @Component({
   selector: 'app-player-bar',
   standalone: true,
-  imports: [SubsectionsComponent],
+  imports: [SubsectionsComponent, ModalComponent],
   templateUrl: './player-bar.component.html',
   styleUrls: ['./player-bar.component.css']
 })
@@ -19,23 +19,24 @@ export class PlayerBarComponent implements AfterViewInit {
   player = inject(PlayerService);
   private readonly playlistService = inject(PlaylistService);
   private dataService = inject(DataService);
-  private readonly arrasteModal = inject(ModalDragService);
   readonly playlists = toSignal(this.playlistService.playlists, { initialValue: [] });
   readonly playlistAtual = toSignal(this.playlistService.playlistAtual, { initialValue: null });
-  @ViewChild('videoModal') private videoModal?: ElementRef<HTMLElement>;
-  @ViewChild('playlistModal') private playlistModal?: ElementRef<HTMLElement>;
-  @ViewChild('playlistsModal') private playlistsModal?: ElementRef<HTMLElement>;
+  @ViewChild('videoModal') private videoModal?: ModalComponent;
+  @ViewChild('playlistModal') private playlistModal?: ModalComponent;
+  @ViewChild('playlistsModal') private playlistsModal?: ModalComponent;
   /** Controla se o slider de volume está visível. */
   volumeAberto = false;
-  videoAberto = false;
-  playlistAberta = false;
-  playlistsAberta = false;
-  modalLeft: number | null = null;
-  modalTop: number | null = null;
-  playlistModalLeft: number | null = null;
-  playlistModalTop: number | null = null;
-  playlistsModalLeft: number | null = null;
-  playlistsModalTop: number | null = null;
+  get videoAberto(): boolean {
+    return this.videoModal?.aberto ?? false;
+  }
+
+  get playlistAberta(): boolean {
+    return this.playlistModal?.aberto ?? false;
+  }
+
+  get playlistsAberta(): boolean {
+    return this.playlistsModal?.aberto ?? false;
+  }
   carregandoAleatorias = false;
   mensagemAleatorias = '';
   mensagemPlaylists = '';
@@ -85,7 +86,7 @@ export class PlayerBarComponent implements AfterViewInit {
   }
 
   abrirPlaylist(): void {
-    this.playlistAberta = true;
+    this.playlistModal?.abrir();
     void this.carregarCatalogo().catch((error: unknown) => {
       console.error('Não foi possível carregar os nomes das músicas da playlist.', error);
       this.mensagemAleatorias = 'Não foi possível carregar os nomes das músicas.';
@@ -93,23 +94,17 @@ export class PlayerBarComponent implements AfterViewInit {
   }
 
   fecharPlaylist(): void {
-    this.playlistAberta = false;
-    this.arrasteModal.parar('playlist');
-    this.playlistModalLeft = null;
-    this.playlistModalTop = null;
+    this.playlistModal?.fechar();
   }
 
   abrirPlaylistsModal(): void {
     this.playlistService.listarPlaylists();
-    this.playlistsAberta = true;
+    this.playlistsModal?.abrir();
     this.mensagemPlaylists = '';
   }
 
   fecharPlaylistsModal(): void {
-    this.playlistsAberta = false;
-    this.arrasteModal.parar('playlists');
-    this.playlistsModalLeft = null;
-    this.playlistsModalTop = null;
+    this.playlistsModal?.fechar();
   }
 
   criarPlaylist(): void {
@@ -278,148 +273,22 @@ export class PlayerBarComponent implements AfterViewInit {
   };
 
   abrirVideo(): void {
-    this.videoAberto = true;
+    this.videoModal?.abrir();
     this.atualizarTamanhoVideo();
   }
 
   fecharVideo(): void {
-    this.videoAberto = false;
-    this.arrasteModal.parar('video');
-    this.modalLeft = null;
-    this.modalTop = null;
-  }
-
-  iniciarArraste(event: PointerEvent): void {
-    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('button'))) return;
-    const modal = this.videoModal?.nativeElement;
-    if (!modal) return;
-
-    if (event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-
-    const bounds = modal.getBoundingClientRect();
-    this.modalLeft = bounds.left;
-    this.modalTop = bounds.top;
-    this.arrasteModal.iniciar({
-      modal: 'video',
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    });
-    event.preventDefault();
-  }
-
-  iniciarArrastePlaylist(event: PointerEvent): void {
-    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('button'))) return;
-    const modal = this.playlistModal?.nativeElement;
-    if (!modal) return;
-
-    const bounds = modal.getBoundingClientRect();
-    this.playlistModalLeft = bounds.left;
-    this.playlistModalTop = bounds.top;
-    this.arrasteModal.iniciar({
-      modal: 'playlist',
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    });
-    event.preventDefault();
-  }
-
-  iniciarArrastePlaylists(event: PointerEvent): void {
-    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('button'))) return;
-    const modal = this.playlistsModal?.nativeElement;
-    if (!modal) return;
-
-    const bounds = modal.getBoundingClientRect();
-    this.playlistsModalLeft = bounds.left;
-    this.playlistsModalTop = bounds.top;
-    this.arrasteModal.iniciar({
-      modal: 'playlists',
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    });
-    event.preventDefault();
-  }
-
-  @HostListener('document:pointermove', ['$event'])
-  moverModal(event: PointerEvent): void {
-    const arraste = this.arrasteModal.atual;
-    if (!arraste) return;
-
-    const modal = arraste.modal === 'video'
-      ? this.videoModal?.nativeElement
-      : arraste.modal === 'playlist'
-        ? this.playlistModal?.nativeElement
-        : this.playlistsModal?.nativeElement;
-
-    if (!modal) {
-      this.arrasteModal.parar(arraste.modal);
-      return;
-    }
-
-    const bounds = modal.getBoundingClientRect();
-    const maxLeft = Math.max(0, window.innerWidth - bounds.width);
-    const maxTop = Math.max(0, window.innerHeight - bounds.height);
-    const left = Math.min(maxLeft, Math.max(0, event.clientX - arraste.offsetX));
-    const top = Math.min(maxTop, Math.max(0, event.clientY - arraste.offsetY));
-
-    if (arraste.modal === 'video') {
-      this.modalLeft = left;
-      this.modalTop = top;
-    } else if (arraste.modal === 'playlist') {
-      this.playlistModalLeft = left;
-      this.playlistModalTop = top;
-    } else {
-      this.playlistsModalLeft = left;
-      this.playlistsModalTop = top;
-    }
-  }
-
-  @HostListener('document:pointerup')
-  pararArraste(): void {
-    this.arrasteModal.parar();
+    this.videoModal?.fechar();
   }
 
   @HostListener('window:resize')
   redimensionarModal(): void {
-    if (this.videoAberto) {
-      this.atualizarTamanhoVideo();
-      this.moverModalParaDentroDaJanela();
-    }
-    if (this.playlistAberta) this.moverPlaylistModalParaDentroDaJanela();
-    if (this.playlistsAberta) this.moverPlaylistsModalParaDentroDaJanela();
+    if (this.videoAberto) this.atualizarTamanhoVideo();
   }
 
   private atualizarTamanhoVideo(): void {
     const width = Math.min(640, Math.max(200, window.innerWidth - 32));
     const height = Math.max(200, Math.round(width * 9 / 16));
     this.player.setVideoSize(width, height);
-  }
-
-  private moverModalParaDentroDaJanela(): void {
-    if (this.modalLeft === null || this.modalTop === null) return;
-    const bounds = this.videoModal?.nativeElement.getBoundingClientRect();
-    if (!bounds) return;
-
-    this.modalLeft = Math.min(Math.max(0, window.innerWidth - bounds.width), this.modalLeft);
-    this.modalTop = Math.min(Math.max(0, window.innerHeight - bounds.height), this.modalTop);
-  }
-
-  private moverPlaylistModalParaDentroDaJanela(): void {
-    if (this.playlistModalLeft === null || this.playlistModalTop === null) return;
-    const bounds = this.playlistModal?.nativeElement.getBoundingClientRect();
-    if (!bounds) return;
-
-    this.playlistModalLeft = Math.min(Math.max(0, window.innerWidth - bounds.width), this.playlistModalLeft);
-    this.playlistModalTop = Math.min(Math.max(0, window.innerHeight - bounds.height), this.playlistModalTop);
-  }
-
-  private moverPlaylistsModalParaDentroDaJanela(): void {
-    if (this.playlistsModalLeft === null || this.playlistsModalTop === null) return;
-    const bounds = this.playlistsModal?.nativeElement.getBoundingClientRect();
-    if (!bounds) return;
-
-    this.playlistsModalLeft = Math.min(Math.max(0, window.innerWidth - bounds.width), this.playlistsModalLeft);
-    this.playlistsModalTop = Math.min(Math.max(0, window.innerHeight - bounds.height), this.playlistsModalTop);
   }
 }
