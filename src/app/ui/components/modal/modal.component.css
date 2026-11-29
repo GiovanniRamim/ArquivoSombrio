@@ -13,7 +13,7 @@
   top: var(--modal-superior, auto);
   right: 1rem;
   bottom: var(--modal-inferior, 10rem);
-  z-index: 1100;
+  z-index: var(--modal-z, 1100);
   width: min(var(--modal-largura, 380px), calc(100vw - 2rem));
   height: auto;
   max-height: var(--modal-altura-max, min(70vh, 640px, calc(100vh - 11rem)));
