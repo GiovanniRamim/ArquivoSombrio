@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { PlayerService } from '../../../services/player.service';
 
 @Component({
   selector: 'app-music-player',
@@ -8,5 +9,11 @@ import { Component } from '@angular/core';
   styleUrl: './music-player.component.css'
 })
 export class MusicPlayerComponent {
+  player = inject(PlayerService);
 
+  fmt(s: number): string {
+    const m = Math.floor(s / 60);
+    const sec = String(Math.floor(s % 60)).padStart(2, '0');
+    return `${m}:${sec}`;
+  }
 }

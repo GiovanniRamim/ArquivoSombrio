@@ -1,31 +1,17 @@
-<div class="player-bar">
-    <div class="duration">
-        <span>{{ fmt(player.currentTime()) }}</span>
-        <input type="range" class="progresso" min="0" step="1" [max]="player.duration() || 0" [value]="player.currentTime()"
-            (input)="player.seek(+$any($event.target).value)" />
-        <span>{{ fmt(player.duration()) }}</span>
-    </div>
+<div class="modal-layer">
+    <button type="button" class="player-toggle" (click)="abrirPlayer()"
+        [attr.aria-expanded]="playerAberto" aria-controls="player-modal"
+        aria-label="Abrir player" title="Player">♪</button>
 
-        <div class="info">
-                @if (player.current(); as musica) {
-                    <strong class="titulo">{{ musica.titulo || 'Música sem título' }}</strong>
-                    
-                    @if (musica.artista) {
-                        <span class="artista">{{ musica.artista }}</span>
-                    }
-                } @else {
-                    <strong class="titulo">Nenhuma música</strong>
-                }
-        </div>
+    <app-modal #playerModal id="player-modal" class="player-modal" aria-label="Player">
+        <span cabecalho class="titulo-modal">Player</span>
+        <app-music-player></app-music-player>
 
         <div class="control-section">
-                <button (click)="player.prev()">⏮</button>
-                <button (click)="player.toggle()">{{ player.playing() ? '⏸' : '▶' }}</button>
-                <button (click)="player.next()">⏭</button>
-                <button type="button" class="playlist-toggle" (click)="abrirPlaylist()"
-                    [attr.aria-expanded]="playlistAberta" aria-controls="playlist-modal"
-                    aria-label="Abrir playlist" title="Playlist">☷</button>
-                <button type="button" class="playlists-toggle" (click)="abrirPlaylistsModal()"
+                <button type="button" class="playlist-toggle" (click)="abrirFila()"
+                    [attr.aria-expanded]="filaAberta" aria-controls="queue-modal"
+                    aria-label="Abrir fila de reprodução" title="Fila">☷</button>
+                <button type="button" class="playlists-toggle" (click)="abrirPlaylists()"
                     [attr.aria-expanded]="playlistsAberta" aria-controls="playlists-modal"
                     aria-label="Gerenciar playlists" title="Gerenciar playlists">♫</button>
                 <button type="button" class="playlist-save-toggle" (click)="alternarMusicaAtualNaPlaylist()"
@@ -41,7 +27,8 @@
                         (input)="player.setVolume(+$any($event.target).value)" />
                 }
             </div>
-    
+    </app-modal>
+
     <app-modal #videoModal class="video-modal" role="dialog" aria-label="Vídeo da música atual"
         [attr.aria-hidden]="!videoAberto">
         <span cabecalho class="titulo-modal">{{ tituloVideo }}</span>
@@ -50,5 +37,13 @@
         </div>
     </app-modal>
 
-    <app-playlist #playlistComp></app-playlist>
+    <app-modal #filaModal id="queue-modal" class="queue-modal" aria-label="Fila de reprodução">
+        <span cabecalho class="titulo-modal">Fila de reprodução</span>
+        <app-queue></app-queue>
+    </app-modal>
+
+    <app-modal #playlistsModal id="playlists-modal" class="playlists-modal" aria-label="Gerenciar playlists">
+        <span cabecalho class="titulo-modal">Playlists</span>
+        <app-playlist></app-playlist>
+    </app-modal>
 </div>

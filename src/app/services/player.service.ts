@@ -65,7 +65,7 @@ export class PlayerService {
     this.currentSubject.next(musica);
   }
 
-  /** Chamado uma vez pelo PlayerBar, com o id do elemento que hospeda o iframe */
+  /** Chamado uma vez pelo ModalLayer, com o id do elemento que hospeda o iframe */
   async init(elementId: string): Promise<void> {
     await this.loadApi();
     this.yt = new window.YT.Player(elementId, {

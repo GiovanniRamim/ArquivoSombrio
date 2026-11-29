@@ -1,1 +1,29 @@
-<p>playlist works!</p>
+<div class="playlists-conteudo">
+                <div class="playlists-acoes">
+                    <button type="button" (click)="criarPlaylist()">Nova playlist</button>
+                    <button type="button" (click)="salvarFilaComoPlaylist()">Salvar fila como playlist</button>
+                    <button type="button" (click)="exportarPlaylistAtual()"
+                        [disabled]="!playlistAtual()">Exportar atual</button>
+                </div>
+                @if (mensagemPlaylists) {
+                    <p class="playlists-mensagem" role="status">{{ mensagemPlaylists }}</p>
+                }
+                <ul class="playlists-lista">
+                    @for (playlist of playlists(); track playlist.id) {
+                        <li [class.atual]="playlistAtual()?.id === playlist.id">
+                            <span class="playlist-nome">
+                                <strong>{{ playlist.nome }}</strong>
+                                <small>{{ playlist.musicas.length }} músicas</small>
+                            </span>
+                            <div class="playlist-botoes">
+                                <button type="button" (click)="abrirPlaylistSalva(playlist)">Abrir</button>
+                                <button type="button" (click)="renomearPlaylistSalva(playlist)">Renomear</button>
+                                <button type="button" (click)="exportarPlaylistSalva(playlist)">Exportar</button>
+                                <button type="button" class="deletar" (click)="deletarPlaylistSalva(playlist)">Deletar</button>
+                            </div>
+                        </li>
+                    } @empty {
+                        <li class="playlists-vazio">Nenhuma playlist criada.</li>
+                    }
+                </ul>
+            </div>

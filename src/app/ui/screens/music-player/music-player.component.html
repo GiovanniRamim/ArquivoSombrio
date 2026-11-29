@@ -1,1 +1,25 @@
-<p>music-player works!</p>
+<section class="music-player">
+    <div class="info">
+        @if (player.current(); as musica) {
+            <strong class="titulo">{{ musica.titulo || 'Música sem título' }}</strong>
+            @if (musica.artista) {
+                <span class="artista">{{ musica.artista }}</span>
+            }
+        } @else {
+            <strong class="titulo">Nenhuma música</strong>
+        }
+    </div>
+
+    <div class="duration">
+        <span>{{ fmt(player.currentTime()) }}</span>
+        <input type="range" class="progresso" min="0" step="1" [max]="player.duration() || 0" [value]="player.currentTime()"
+            (input)="player.seek(+$any($event.target).value)" />
+        <span>{{ fmt(player.duration()) }}</span>
+    </div>
+
+    <div class="control-section">
+        <button type="button" (click)="player.prev()" aria-label="Anterior">⏮</button>
+        <button type="button" (click)="player.toggle()" aria-label="Tocar ou pausar">{{ player.playing() ? '⏸' : '▶' }}</button>
+        <button type="button" (click)="player.next()" aria-label="Próxima">⏭</button>
+    </div>
+</section>

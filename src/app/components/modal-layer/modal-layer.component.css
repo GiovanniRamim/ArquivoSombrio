@@ -1,28 +1,29 @@
-.player-bar {
-    position: relative;
-    width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem 0rem 0.75rem ;
-    background: #1e1e1e;
+/* Botão flutuante no canto inferior direito. O player abre como modal. */
+.modal-layer {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1100;
+}
+
+.player-toggle {
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background: #333;
     color: #fff;
-    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
-/* Barra de progresso no topo do player, ocupando a largura total dele. */
-.duration {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
+.player-toggle:hover {
+    background: #444;
 }
 
-.progresso {
-    flex: 1;
-    margin: 0;
+.player-modal {
+    --modal-largura: 380px;
 }
 
 /* Comandos centralizados, abaixo da barra de progresso. */
@@ -32,6 +33,7 @@
     justify-content: center;
     align-items: center;
     gap: 0.5rem;
+    padding: 0 0.75rem 0.75rem;
 }
 
 .video-toggle,
@@ -59,18 +61,12 @@
 
 /* Posicionamento, cabeçalho e arraste dos modais ficam em modal.component.css.
    Aqui apenas definimos as dimensões de cada modal via variáveis CSS. */
-.playlist-modal {
+.queue-modal {
     --modal-largura: 380px;
 }
 
 .playlists-modal {
     --modal-largura: 560px;
-}
-
-.playlist-modal.aberto app-subsections {
-    display: block;
-    min-height: 0;
-    overflow-y: auto;
 }
 
 .playlists-conteudo {
@@ -157,35 +153,9 @@
     background: #a42635;
 }
 
-.titulo {
-    text-align: center;
-}
-
 .content {
     display: flex;
     flex-direction: row;
-}
-
-.info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    width: 100%;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-.info .titulo,
-.info .artista {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-.artista {
-    font-size: 0.85rem;
-    opacity: 0.7;
 }
 
 .video-modal {

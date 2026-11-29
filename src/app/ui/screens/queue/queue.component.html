@@ -1,1 +1,20 @@
-<p>queue works!</p>
+<section class="fila">
+  <h3 class="fila-titulo">Fila atual</h3>
+
+  @if (player.queue().length) {
+    <ol class="fila-lista">
+      @for (musica of player.queue(); track $index; let i = $index) {
+        <li class="fila-item" [class.ativo]="i === player.index()">
+          <button type="button" class="fila-tocar" (click)="tocar(i)">
+            {{ rotulo(musica) }}
+          </button>
+          <button type="button" class="fila-acao" title="Subir" [disabled]="i === 0" (click)="mover(i, i - 1)">↑</button>
+          <button type="button" class="fila-acao" title="Descer" [disabled]="i === player.queue().length - 1" (click)="mover(i, i + 1)">↓</button>
+          <button type="button" class="fila-acao" title="Remover" (click)="remover(i)">✖</button>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="fila-vazia">A fila está vazia.</p>
+  }
+</section>

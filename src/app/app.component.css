@@ -22,7 +22,7 @@
 }
 
 app-nav-horizontal,
-app-player-bar {
+app-modal-layer {
   display: block;
   flex: 0 0 auto;
 }
