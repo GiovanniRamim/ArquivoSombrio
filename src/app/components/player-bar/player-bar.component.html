@@ -6,41 +6,42 @@
         <span>{{ fmt(player.duration()) }}</span>
     </div>
 
-    <div class="control-section">
-        <button (click)="player.prev()">⏮</button>
-        <button (click)="player.toggle()">{{ player.playing() ? '⏸' : '▶' }}</button>
-        <button (click)="player.next()">⏭</button>
-        <button type="button" class="playlist-toggle" (click)="abrirPlaylist()"
-            [attr.aria-expanded]="playlistAberta" aria-controls="playlist-modal"
-            aria-label="Abrir playlist" title="Playlist">☷</button>
-        <button type="button" class="playlists-toggle" (click)="abrirPlaylistsModal()"
-            [attr.aria-expanded]="playlistsAberta" aria-controls="playlists-modal"
-            aria-label="Gerenciar playlists" title="Gerenciar playlists">♫</button>
-        <button type="button" class="playlist-save-toggle" (click)="alternarMusicaAtualNaPlaylist()"
-            [disabled]="musicaAtualSemPlaylist" [attr.aria-label]="rotuloMusicaAtualNaPlaylist"
-            [title]="rotuloMusicaAtualNaPlaylist">{{ iconeMusicaAtualNaPlaylist }}</button>
-        <button type="button" class="video-toggle" (click)="abrirVideo()" [disabled]="!player.current()"
-            aria-label="Abrir vídeo da música atual" title="Abrir vídeo">▣</button>
+        <div class="info">
+                @if (player.current(); as musica) {
+                    <strong class="titulo">{{ musica.titulo || 'Música sem título' }}</strong>
+                    
+                    @if (musica.artista) {
+                        <span class="artista">{{ musica.artista }}</span>
+                    }
+                } @else {
+                    <strong class="titulo">Nenhuma música</strong>
+                }
+        </div>
 
-        <button type="button" class="volume-toggle" (click)="volumeAberto = !volumeAberto"
-            [attr.aria-expanded]="volumeAberto">🔊</button>
-        @if (volumeAberto) {
-            <input type="range" min="0" max="100" [value]="player.volume()"
-                (input)="player.setVolume(+$any($event.target).value)" />
-        }
-    </div>
+        <div class="control-section">
+                <button (click)="player.prev()">⏮</button>
+                <button (click)="player.toggle()">{{ player.playing() ? '⏸' : '▶' }}</button>
+                <button (click)="player.next()">⏭</button>
+                <button type="button" class="playlist-toggle" (click)="abrirPlaylist()"
+                    [attr.aria-expanded]="playlistAberta" aria-controls="playlist-modal"
+                    aria-label="Abrir playlist" title="Playlist">☷</button>
+                <button type="button" class="playlists-toggle" (click)="abrirPlaylistsModal()"
+                    [attr.aria-expanded]="playlistsAberta" aria-controls="playlists-modal"
+                    aria-label="Gerenciar playlists" title="Gerenciar playlists">♫</button>
+                <button type="button" class="playlist-save-toggle" (click)="alternarMusicaAtualNaPlaylist()"
+                    [disabled]="musicaAtualSemPlaylist" [attr.aria-label]="rotuloMusicaAtualNaPlaylist"
+                    [title]="rotuloMusicaAtualNaPlaylist">{{ iconeMusicaAtualNaPlaylist }}</button>
+                <button type="button" class="video-toggle" (click)="abrirVideo()" [disabled]="!player.current()"
+                    aria-label="Abrir vídeo da música atual" title="Abrir vídeo">▣</button>
 
-    <div class="info">
-        @if (player.current(); as musica) {
-            <strong class="titulo">{{ musica.titulo || 'Música sem título' }}</strong>
-            @if (musica.artista) {
-                <span class="artista">{{ musica.artista }}</span>
-            }
-        } @else {
-            <strong class="titulo">Nenhuma música</strong>
-        }
-    </div>
-
+                <button type="button" class="volume-toggle" (click)="volumeAberto = !volumeAberto"
+                    [attr.aria-expanded]="volumeAberto">🔊</button>
+                @if (volumeAberto) {
+                    <input type="range" min="0" max="100" [value]="player.volume()"
+                        (input)="player.setVolume(+$any($event.target).value)" />
+                }
+            </div>
+    
     <div #videoModal class="video-modal" [class.aberto]="videoAberto"
         [style.left.px]="modalLeft" [style.top.px]="modalTop"
         [style.right]="modalLeft === null ? '1rem' : 'auto'"
