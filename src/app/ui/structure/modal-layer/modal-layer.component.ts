@@ -1,9 +1,9 @@
 import { AfterViewInit, Component, HostListener, ViewChild, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ModalComponent } from '../../components/modal/modal.component';
-import { MusicPlayerComponent } from '../../screens/music-player/music-player.component';
-import { PlaylistComponent } from '../../screens/playlist/playlist.component';
-import { QueueComponent } from '../../screens/queue/queue.component';
+import { MusicPlayerComponent } from '../../menus/music-player/music-player.component';
+import { PlaylistComponent } from '../../menus/playlist/playlist.component';
+import { QueueComponent } from '../../menus/queue/queue.component';
 import { Musica } from '../../../models/musica.model';
 import { PlayerService } from '../../../services/player.service';
 import { PlaylistService } from '../../../services/playlist.service';
