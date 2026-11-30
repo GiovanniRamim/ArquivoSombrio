@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavHorizontalComponent } from './components/nav-horizontal/nav-horizontal.component';
 import { SubsectionsComponent } from './components/subsections/subsections.component';
-import { ModalLayerComponent } from './components/modal-layer/modal-layer.component';
+import { ModalLayerComponent } from './ui/structure/modal-layer/modal-layer.component';
 import { DataService } from './services/data.service';
 import { PlayerService } from './services/player.service';
 

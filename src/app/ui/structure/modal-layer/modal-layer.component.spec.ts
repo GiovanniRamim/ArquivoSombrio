@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ModalLayerComponent } from './modal-layer.component';
-import { PlayerService } from '../../services/player.service';
+import { PlayerService } from '../../../services/player.service';
 
 describe('ModalLayerComponent', () => {
   let component: ModalLayerComponent;
