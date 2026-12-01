@@ -1,0 +1,32 @@
+.playlist-musicas-modal {
+  --modal-largura: 32rem;
+  --modal-z: 1500;
+}
+
+.playlist-modal-titulo {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-musicas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+.playlist-musicas-lista li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.6rem;
+  border-bottom: 1px solid #444;
+}
+
+.playlist-musicas-lista span,
+.playlist-musicas-lista a {
+  color: #9aa4b2;
+}

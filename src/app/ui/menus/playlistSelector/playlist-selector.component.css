@@ -1,0 +1,23 @@
+.playlist-seletor-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+.playlist-seletor-lista button {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #444;
+  border-radius: 5px;
+  background: #292929;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.playlist-seletor-lista button:hover {
+  background: #3a3a3a;
+}

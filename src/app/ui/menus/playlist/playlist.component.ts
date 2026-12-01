@@ -1,12 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component, ViewChild, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Playlist } from '../../../models/playlist.model';
 import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
+import { ModalComponent } from '../../components/modal/modal.component';
 
 @Component({
   selector: 'app-playlist',
   standalone: true,
-  imports: [],
+  imports: [ModalComponent],
   templateUrl: './playlist.component.html',
   styleUrl: './playlist.component.css'
 })
@@ -15,7 +16,13 @@ export class PlaylistComponent {
   readonly playlists = toSignal(this.playlistService.playlists, { initialValue: [] as Playlist[] });
   readonly playlistAtual = toSignal(this.playlistService.playlistAtual, { initialValue: null as Playlist | null });
 
+  @ViewChild('musicasModal') private musicasModal?: ModalComponent;
+
   mensagemPlaylists = '';
+
+  get modalMusicasAberto(): boolean {
+    return this.musicasModal?.aberto ?? false;
+  }
 
   criarPlaylist(): void {
     const playlist = this.playlistService.criarPlaylist();
@@ -32,9 +39,12 @@ export class PlaylistComponent {
   }
 
   abrirPlaylistSalva(playlist: Playlist): void {
-    this.mensagemPlaylists = this.playlistService.abrirPlaylist(playlist)
+    const abriu = this.playlistService.abrirPlaylist(playlist);
+    this.mensagemPlaylists = abriu
       ? `Playlist "${playlist.nome}" aberta.`
       : 'Não foi possível abrir a playlist.';
+
+    if (abriu) this.musicasModal?.abrir();
   }
 
   renomearPlaylistSalva(playlist: Playlist): void {

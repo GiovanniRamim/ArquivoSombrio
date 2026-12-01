@@ -7,10 +7,10 @@ import { AcaoBotao, DIRECTIVE_BUTTON } from '../../components/button/directive-b
   selector: '[adicionar]',
   standalone: true,
   providers: [
-    { provide: DIRECTIVE_BUTTON, useExisting: forwardRef(() => AdicionarDirective), multi: true },
+    { provide: DIRECTIVE_BUTTON, useExisting: forwardRef(() => AdicionarAFilaDirective), multi: true },
   ],
 })
-export class AdicionarDirective implements AcaoBotao {
+export class AdicionarAFilaDirective implements AcaoBotao {
   private readonly queue = inject(QueueService);
 
   /** Música do botão. Sem música: a ação não faz nada. */

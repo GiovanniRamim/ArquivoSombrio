@@ -3,7 +3,7 @@ import { Musica } from '../../../../models/musica.model';
 import { Playlist } from '../../../../models/playlist.model';
 import { CSVService } from '../../../data/spreadsheet/csv.service';
 import { PlayerService } from '../player.service';
-import { PlaylistService } from '../playlist.service';
+import { PlaylistService } from './playlist.service';
 
 describe('PlaylistService', () => {
   const cacheKey = 'arquivo-sombrio.playlists';
@@ -60,6 +60,18 @@ describe('PlaylistService', () => {
     expect(playlists.obterPlaylistAtual()?.musicas).toEqual([]);
     expect(playlists.estaNaPlaylistAtual(musica)).toBeFalse();
     expect(JSON.parse(window.sessionStorage.getItem(cacheKey)!)[playlist.id].musicas).toEqual([]);
+  });
+
+  it('adds music to a selected playlist without changing the active playlist', () => {
+    const destino = playlists.criarPlaylist()!;
+    const playlistAtiva = playlists.criarPlaylist()!;
+    const musica = new Musica('Artista', 'Obra', 'https://youtu.be/dQw4w9WgXcQ');
+
+    expect(playlists.adicionarEmPlaylist(musica, destino)).toBeTrue();
+
+    expect(playlists.obterPlaylists().find((playlist) => playlist.id === destino.id)?.musicas)
+      .toEqual([musica]);
+    expect(playlists.obterPlaylistAtual()?.id).toBe(playlistAtiva.id);
   });
 
   it('loads the opened playlist into the player queue', () => {

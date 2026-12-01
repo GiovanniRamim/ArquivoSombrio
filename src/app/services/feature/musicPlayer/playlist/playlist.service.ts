@@ -68,6 +68,36 @@ export class PlaylistService {
     return this.substituirPlaylist(atualizada);
   }
 
+  adicionarEmPlaylist(musica: Musica, destino: Playlist): boolean {
+    const link = musica.Link.trim();
+    if (!link) {
+      console.warn('Não é possível adicionar uma música sem link.');
+      return false;
+    }
+
+    const playlists = this.playlistsSubject.value;
+    const playlistAlvo = playlists.find((playlist) => playlist.id === destino.id);
+    if (!playlistAlvo) {
+      console.warn(`A playlist "${destino.nome}" não está mais disponível.`);
+      return false;
+    }
+    if (playlistAlvo.musicas.some((item) => item.Link.trim() === link)) return true;
+
+    const atualizada = this.clonarPlaylist(playlistAlvo, [
+      ...playlistAlvo.musicas,
+      new Musica(musica.Artista, musica.Obra, link),
+    ]);
+    const proximas = playlists.map((playlist) =>
+      playlist.id === atualizada.id ? atualizada : playlist,
+    );
+    const playlistAtual = this.playlistAtualSubject.value;
+    const playlistAtualizada = playlistAtual?.id === atualizada.id
+      ? atualizada
+      : playlistAtual;
+
+    return this.atualizarCacheEEstado(proximas, playlistAtualizada);
+  }
+
   retirarDaPlaylist(musica: Musica): boolean {
     const playlistAtual = this.playlistAtualSubject.value;
     if (!playlistAtual) return false;

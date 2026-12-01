@@ -1,11 +1,7 @@
 <button type="button" class="arq-button" (click)="onClick()">{{ texto() }}</button>
 
-@if (dropdown) {
-  <app-modal (fechado)="dropdown.fechar()">
-    @for (opcao of dropdown.opcoes(); track opcao.rotulo) {
-      <button type="button" role="menuitem" (click)="dropdown.selecionar(opcao)">
-        {{ opcao.rotulo }}
-      </button>
-    }
+@if (openModal) {
+  <app-modal (fechado)="fecharModal()">
+    <ng-content></ng-content>
   </app-modal>
 }

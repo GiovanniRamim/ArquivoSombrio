@@ -27,3 +27,28 @@
                     }
                 </ul>
             </div>
+
+<app-modal
+    #musicasModal
+    class="playlist-musicas-modal"
+    role="dialog"
+    aria-label="Músicas da playlist"
+    [attr.aria-hidden]="!modalMusicasAberto">
+    <span cabecalho class="playlist-modal-titulo">
+        {{ playlistAtual()?.nome ?? 'Músicas da playlist' }}
+    </span>
+
+    @if (playlistAtual(); as playlist) {
+        <ul class="playlist-musicas-lista">
+            @for (musica of playlist.musicas; track $index) {
+                <li>
+                    <strong>{{ musica.Obra }}</strong>
+                    <span>{{ musica.Artista }}</span>
+                    <a [href]="musica.Link" target="_blank" rel="noopener noreferrer">Abrir link</a>
+                </li>
+            } @empty {
+                <li>Esta playlist não tem músicas.</li>
+            }
+        </ul>
+    }
+</app-modal>

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, HostListener, Input, Output, ViewChild, computed, effect, inject } from '@angular/core';
 import { DIRECTIVE_BUTTON } from './directive-button.token';
-import { DropdownDirective } from '../../directives/button/dropdown.directive';
+import { OpenModalDirective } from '../../directives/button/open-modal.directive';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
@@ -8,7 +8,6 @@ import { ModalComponent } from '../modal/modal.component';
   standalone: true,
   imports: [ModalComponent],
   templateUrl: './button.component.html',
-  styleUrl: './button.component.css'
 })
 export class ButtonComponent {
   /** Texto fixo do botão; se ausente, usa o ícone da diretiva. */
@@ -17,8 +16,8 @@ export class ButtonComponent {
   /** Apenas a primeira diretiva do elemento; null se não houver. */
   readonly directive = inject(DIRECTIVE_BUTTON, { self: true, optional: true })?.[0] ?? null;
 
-  /** Diretiva dropdown, se o elemento tiver uma. */
-  readonly dropdown = this.directive instanceof DropdownDirective ? this.directive : null;
+  /** Diretiva que abre um modal com conteúdo projetado, se presente. */
+  readonly openModal = this.directive instanceof OpenModalDirective ? this.directive : null;
 
   /** Ícone reativo: acompanha o signal da diretiva escolhida. */
   readonly icone = computed(() => this.directive?.icone() ?? '');
@@ -26,7 +25,7 @@ export class ButtonComponent {
   /** Texto exibido: o rótulo informado ou o ícone da diretiva. */
   readonly texto = computed(() => this.rotulo ?? this.icone());
 
-  /** Modal que exibe as opções do dropdown. */
+  /** Modal acionado pelo botão. */
   @ViewChild(ModalComponent) modal?: ModalComponent;
 
   /** Disparado ao clicar no botão interno, após a ação da diretiva. */
@@ -35,7 +34,7 @@ export class ButtonComponent {
   constructor() {
     // sincroniza o modal com o estado `aberto` da diretiva
     effect(() => {
-      const aberto = this.dropdown?.aberto() ?? false;
+      const aberto = this.openModal?.aberto() ?? false;
       if (!this.modal) return;
       if (aberto) this.modal.abrir();
       else this.modal.fechar();
@@ -50,6 +49,10 @@ export class ButtonComponent {
   /** Esc fecha o menu aberto deste botão. */
   @HostListener('document:keydown.escape')
   onEsc(): void {
-    this.dropdown?.fechar();
+    this.fecharModal();
+  }
+
+  fecharModal(): void {
+    this.openModal?.fechar();
   }
 }

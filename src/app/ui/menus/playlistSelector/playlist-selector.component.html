@@ -1,0 +1,14 @@
+<ul class="playlist-seletor-lista">
+  @for (playlist of playlists; track playlist.id) {
+    <li>
+      <button
+        type="button"
+        role="menuitem"
+        (click)="playlistSelecionada.emit(playlist)">
+        {{ playlist.nome }} ({{ playlist.musicas.length }} músicas)
+      </button>
+    </li>
+  } @empty {
+    <li>Nenhuma playlist salva.</li>
+  }
+</ul>

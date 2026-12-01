@@ -3,23 +3,18 @@ import { MusicaPlayer } from '../../../models/musica-player.model';
 import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
 import { QueueService } from '../../../services/feature/musicPlayer/queue/queue.service';
 import { ButtonComponent } from '../../components/button/button.component';
-import { DropdownDirective, OpcaoDropdown } from '../../directives/button/dropdown.directive';
+import { OpenModalDirective } from '../../directives/button/open-modal.directive';
 
 @Component({
   selector: 'app-queue',
   standalone: true,
-  imports: [ButtonComponent, DropdownDirective],
+  imports: [ButtonComponent, OpenModalDirective],
   templateUrl: './queue.component.html',
   styleUrl: './queue.component.css'
 })
 export class QueueComponent {
   player = inject(PlayerService);
   queue = inject(QueueService);
-
-  readonly opcoesFila: OpcaoDropdown[] = [
-    { rotulo: 'Summon whispers', acao: () => this.queue.adicionarAleatorias(5) },
-    { rotulo: 'Purge Spirits', acao: () => this.queue.limparFila() },
-  ];
 
   rotulo(musica: MusicaPlayer): string {
     return musica.titulo || musica.link;
