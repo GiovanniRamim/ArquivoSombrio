@@ -98,21 +98,27 @@ export class PlaylistService {
     return this.atualizarCacheEEstado(proximas, playlistAtualizada);
   }
 
-  retirarDaPlaylist(musica: Musica): boolean {
-    const playlistAtual = this.playlistAtualSubject.value;
-    if (!playlistAtual) return false;
+  retirarDaPlaylist(musica: Musica, playlist: Playlist): boolean {
+    const link = musica.Link.trim();
+    if (!link) return false;
 
-    const musicas = playlistAtual.musicas;
-    const indice = musicas.findIndex((item) => item.Link === musica.Link.trim());
+    const playlistAlvo = this.playlistsSubject.value.find((item) => item.id === playlist.id);
+    if (!playlistAlvo) return false;
+
+    const indice = playlistAlvo.musicas.findIndex((item) => item.Link.trim() === link);
     if (indice < 0) return false;
 
-    const atualizada = this.clonarPlaylist(playlistAtual, musicas.filter((_, i) => i !== indice));
+    const musicas = playlistAlvo.musicas.filter((_, i) => i !== indice);
+    const atualizada = this.clonarPlaylist(playlistAlvo, musicas);
     return this.substituirPlaylist(atualizada);
   }
 
   alternarMusicaNaPlaylist(musica: Musica): boolean {
-    return this.estaNaPlaylistAtual(musica)
-      ? this.retirarDaPlaylist(musica)
+    const playlistAtual = this.playlistAtualSubject.value;
+    if (!playlistAtual) return this.salvarNaPlaylist(musica);
+
+    return playlistAtual.musicas.some((item) => item.Link === musica.Link.trim())
+      ? this.retirarDaPlaylist(musica, playlistAtual)
       : this.salvarNaPlaylist(musica);
   }
 
@@ -248,7 +254,11 @@ export class PlaylistService {
     );
     if (playlists.every((playlist) => playlist.id !== atualizada.id)) return false;
 
-    return this.atualizarCacheEEstado(playlists, atualizada);
+    const playlistAtual = this.playlistAtualSubject.value;
+    const playlistAtualizada = playlistAtual?.id === atualizada.id
+      ? atualizada
+      : playlistAtual;
+    return this.atualizarCacheEEstado(playlists, playlistAtualizada);
   }
 
   private atualizarCacheEEstado(playlists: Playlist[], playlistAtual: Playlist | null): boolean {

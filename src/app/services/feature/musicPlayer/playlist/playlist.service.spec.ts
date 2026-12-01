@@ -56,10 +56,23 @@ describe('PlaylistService', () => {
     expect(playlists.obterPlaylistAtual()?.musicas).toEqual([musica]);
     expect(playlists.estaNaPlaylistAtual(musica)).toBeTrue();
 
-    expect(playlists.retirarDaPlaylist(musica)).toBeTrue();
+    expect(playlists.retirarDaPlaylist(musica, playlist)).toBeTrue();
     expect(playlists.obterPlaylistAtual()?.musicas).toEqual([]);
     expect(playlists.estaNaPlaylistAtual(musica)).toBeFalse();
     expect(JSON.parse(window.sessionStorage.getItem(cacheKey)!)[playlist.id].musicas).toEqual([]);
+  });
+
+  it('removes music from the specified playlist without changing the active playlist', () => {
+    const origem = playlists.criarPlaylist()!;
+    const playlistAtiva = playlists.criarPlaylist()!;
+    const musica = new Musica('Artista', 'Obra', 'https://youtu.be/dQw4w9WgXcQ');
+    playlists.adicionarEmPlaylist(musica, origem);
+
+    expect(playlists.retirarDaPlaylist(musica, origem)).toBeTrue();
+
+    expect(playlists.obterPlaylists().find((playlist) => playlist.id === origem.id)?.musicas)
+      .toEqual([]);
+    expect(playlists.obterPlaylistAtual()?.id).toBe(playlistAtiva.id);
   });
 
   it('adds music to a selected playlist without changing the active playlist', () => {

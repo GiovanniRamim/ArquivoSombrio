@@ -1,10 +1,10 @@
 import { Directive, forwardRef, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Musica } from '../../../models/musica.model';
-import { Playlist } from '../../../models/playlist.model';
-import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
-import { DIRECTIVE_BUTTON } from '../../components/button/directive-button.token';
-import { OpenModalDirective } from './open-modal.directive';
+import { Musica } from '../../../../models/musica.model';
+import { Playlist } from '../../../../models/playlist.model';
+import { PlaylistService } from '../../../../services/feature/musicPlayer/playlist/playlist.service';
+import { DIRECTIVE_BUTTON } from '../../../components/button/directive-button.token';
+import { OpenModalDirective } from '../open-modal.directive';
 
 @Directive({
   selector: '[adicionarPlaylist]',
@@ -13,12 +13,12 @@ import { OpenModalDirective } from './open-modal.directive';
   providers: [
     {
       provide: DIRECTIVE_BUTTON,
-      useExisting: forwardRef(() => AdicionarAPlaylistDirective),
+      useExisting: forwardRef(() => PlaylistAdicionarDirective),
       multi: true,
     },
   ],
 })
-export class AdicionarAPlaylistDirective extends OpenModalDirective {
+export class PlaylistAdicionarDirective extends OpenModalDirective {
   private readonly playlistService = inject(PlaylistService);
 
   readonly musica = input<Musica | null>(null);

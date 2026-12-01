@@ -27,6 +27,7 @@ describe('PlaylistComponent', () => {
         'exportarPlaylist',
         'deletarPlaylist',
         'exportarPlaylists',
+        'retirarDaPlaylist',
       ],
       {
         playlists: of([playlist]),
@@ -73,5 +74,15 @@ describe('PlaylistComponent', () => {
       .componentInstance as ModalComponent;
 
     expect(modal.aberto).toBeFalse();
+  });
+
+  it('removes a song from the playlist shown in the modal', () => {
+    const remover = fixture.nativeElement.querySelector(
+      'arq-button[playlistRemover] button',
+    ) as HTMLButtonElement;
+
+    remover.click();
+
+    expect(playlistService.retirarDaPlaylist).toHaveBeenCalledWith(playlist.musicas[0], playlist);
   });
 });

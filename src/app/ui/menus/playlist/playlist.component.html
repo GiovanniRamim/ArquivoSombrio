@@ -42,6 +42,10 @@
         <ul class="playlist-musicas-lista">
             @for (musica of playlist.musicas; track $index) {
                 <li>
+                    <arq-button play [musica]="musica" class="playlist-musica-play"></arq-button>
+                    <arq-button open-modal rotulo="Ações" class="playlist-musica-acoes">
+                        <arq-button playlistRemover [musica]="musica" [playlist]="playlist" rotulo="Remover da playlist"></arq-button>
+                    </arq-button>
                     <strong>{{ musica.Obra }}</strong>
                     <span>{{ musica.Artista }}</span>
                     <a [href]="musica.Link" target="_blank" rel="noopener noreferrer">Abrir link</a>
