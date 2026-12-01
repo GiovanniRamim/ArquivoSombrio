@@ -19,7 +19,8 @@
 
     <div class="control-section">
         <button type="button" (click)="player.prev()" aria-label="Anterior">⏮</button>
-        <button type="button" (click)="player.toggle()" aria-label="Tocar ou pausar">{{ player.playing() ? '⏸' : '▶' }}</button>
+        <arq-button play [musica]="musicaAtual()"></arq-button>
+        <arq-button adicionar [musica]="musicaAtual()"></arq-button>
         <button type="button" (click)="player.next()" aria-label="Próxima">⏭</button>
     </div>
 </section>

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostBinding, HostListener } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostBinding, HostListener, Output } from '@angular/core';
 
 @Component({
   selector: 'app-modal',
@@ -11,6 +11,9 @@ export class ModalComponent {
   /** Indica se o modal está visível. */
   aberto = false;
 
+  /** Emitido quando o usuário fecha o modal pelo botão X. */
+  @Output() fechado = new EventEmitter<void>();
+
   /** Posição em pixels após arraste; `null` mantém a posição padrão do CSS. */
   esquerda: number | null = null;
   topo: number | null = null;
@@ -18,6 +21,12 @@ export class ModalComponent {
   private arrastando = false;
   private deslocamentoX = 0;
   private deslocamentoY = 0;
+
+  /** Última posição vertical conhecida do ponteiro na janela. */
+  private ponteiroY = 0;
+
+    /*Última posição horizontal conhecida do ponteiro na janela. */
+  private ponteiroX = 0;
 
   constructor(private readonly elemento: ElementRef<HTMLElement>) {}
 
@@ -61,6 +70,12 @@ export class ModalComponent {
     this.topo = null;
   }
 
+  /** Fecha pelo X e avisa quem usa o modal. */
+  fecharPeloUsuario(): void {
+    this.fechar();
+    this.fechado.emit();
+  }
+
   /** Inicia o arraste ao pressionar o cabeçalho (ignora cliques em botões). */
   aoPressionar(evento: PointerEvent): void {
     if (evento.button !== 0) return;
@@ -81,6 +96,8 @@ export class ModalComponent {
 
   @HostListener('document:pointermove', ['$event'])
   mover(evento: PointerEvent): void {
+    this.ponteiroY = evento.clientY;
+    this.ponteiroX = evento.clientX;
     if (!this.arrastando || !this.aberto) return;
 
     const bounds = this.elemento.nativeElement.getBoundingClientRect();

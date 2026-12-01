@@ -1,15 +1,25 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { MusicaPlayer, PlayerService } from '../../../services/player.service';
+import { ButtonComponent } from '../../components/button/button.component';
+import { DropdownDirective, OpcaoDropdown } from '../../directives/button/dropdown.directive';
 
 @Component({
   selector: 'app-queue',
   standalone: true,
-  imports: [],
+  imports: [ButtonComponent, DropdownDirective],
   templateUrl: './queue.component.html',
   styleUrl: './queue.component.css'
 })
 export class QueueComponent {
   player = inject(PlayerService);
+
+  /** Biblioteca de onde são sorteadas as músicas de "Summon whispers" */
+  fonte = input<MusicaPlayer[]>([]);
+
+  readonly opcoesFila: OpcaoDropdown[] = [
+    { rotulo: 'Summon whispers', acao: () => this.player.adicionarAleatorias(5, this.fonte()) },
+    { rotulo: 'Purge Spirits', acao: () => this.player.limparFila() },
+  ];
 
   rotulo(musica: MusicaPlayer): string {
     return musica.titulo || musica.link;
