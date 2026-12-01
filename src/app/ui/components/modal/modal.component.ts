@@ -59,7 +59,15 @@ export class ModalComponent {
   /** Abre o modal e garante que ele esteja dentro da janela. */
   abrir(): void {
     this.aberto = true;
-    this.ajustarParaJanela();
+      requestAnimationFrame(() => {
+        const bounds = this.elemento.nativeElement.getBoundingClientRect();
+
+        this.topo = this.ponteiroY;
+        this.esquerda = this.ponteiroX;
+
+
+        this.ajustarParaJanela();
+      });
   }
 
   /** Fecha o modal e restaura a posição padrão. */
