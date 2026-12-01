@@ -316,106 +316,10 @@ export class PlayerService {
     return true;
   }
 
-  // Adiciona uma música ao fim da fila; começa a tocar se nada estiver carregado
-  adicionarNaFila(link: string, info: { titulo?: string; artista?: string } = {}): boolean {
-    const videoId = getVideoId(link);
-    if (!videoId) {
-      console.warn('Link do YouTube inválido:', link);
-      return false;
-    }
-
-    // evita duplicar a mesma música na fila
-    if (this.queue().some((m) => getVideoId(m.link) === videoId)) return true;
-
-    this.queue.update((q) => [
-      ...q,
-      { id: videoId, titulo: info.titulo ?? '', artista: info.artista ?? '', link },
-    ]);
-
-    if (!this.current()) {
-      this.index.set(0);
-      this.setCurrent(this.queue()[0]);
-      this.loadCurrent();
-    } else {
-      this.cacheQueue();
-    }
-    return true;
-  }
-
-  // Remove um item da fila, sem interromper a música que está tocando
-  removerDaFila(indice: number) {
-    const fila = this.queue();
-    if (indice < 0 || indice >= fila.length) return;
-
-    const atual = this.current();
-    const nova = fila.filter((_, i) => i !== indice);
-    this.queue.set(nova);
-
-    // a música atual continua tocando; apenas o índice é recalculado
-    if (atual) {
-      const idAtual = getVideoId(atual.link);
-      const novoIndice = nova.findIndex((m) => getVideoId(m.link) === idAtual);
-      this.index.set(novoIndice);
-    } else {
-      this.index.set(-1);
-    }
-
-    this.cacheQueue();
-  }
-
-  /** Adiciona até `quantidade` músicas sorteadas de `fonte` à fila (sem repetir as já existentes) */
-  adicionarAleatorias(quantidade: number, fonte: MusicaPlayer[]): void {
-    const embaralhadas = [...fonte];
-    for (let i = embaralhadas.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [embaralhadas[i], embaralhadas[j]] = [embaralhadas[j], embaralhadas[i]];
-    }
-    embaralhadas.slice(0, quantidade).forEach((m) =>
-      this.adicionarNaFila(m.link, { titulo: m.titulo, artista: m.artista })
-    );
-  }
-
-  /** Esvazia a fila; a música em reprodução continua tocando */
-  limparFila(): void {
-    this.queue.set([]);
-    this.index.set(-1);
-    this.cacheQueue();
-  }
-
-  // Move um item da fila de uma posição para outra (reordenação)
-  moverNaFila(de: number, para: number) {
-    const fila = [...this.queue()];
-    if (de === para || de < 0 || para < 0 || de >= fila.length || para >= fila.length) return;
-
-    const atual = this.current();
-    const indiceAtual = atual ? fila.indexOf(atual) : -1;
-    const [item] = fila.splice(de, 1);
-    fila.splice(para, 0, item);
-    this.queue.set(fila);
-    this.index.set(indiceAtual >= 0 && atual ? fila.indexOf(atual) : -1);
-    this.cacheQueue();
-  }
 
   // 3. Verifica se um link é o que está tocando (para o destaque)
   isCurrent(link: string): boolean {
     return getVideoId(link) === this.currentVideoId();
   }
 
-  // IDs dos vídeos da fila; recalculado só quando a fila muda
-  readonly idsNaFila = computed(
-    () => new Set(this.queue().map((m) => getVideoId(m.link)).filter((id): id is string => !!id))
-  );
-
-  // Verifica se um link está na fila de reprodução (pelo ID do vídeo)
-  estaNaLista(link: string): boolean {
-    const videoId = getVideoId(link);
-    return !!videoId && this.idsNaFila().has(videoId);
-  }
-
-  // Retorna a posição de um link na fila, ou -1 se não estiver nela
-  indiceNaFila(link: string): number {
-    const videoId = getVideoId(link);
-    if (!videoId) return -1;
-    return this.queue().findIndex((m) => getVideoId(m.link) === videoId);
-  }
 }

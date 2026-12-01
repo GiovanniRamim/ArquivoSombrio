@@ -5,6 +5,7 @@ import { SubsectionsComponent } from './components/subsections/subsections.compo
 import { ModalLayerComponent } from './ui/structure/modal-layer/modal-layer.component';
 import { DataService } from './services/data.service';
 import { PlayerService } from './services/player.service';
+import { QueueService } from './services/queue.service';
 
 @Component({
   selector: 'app-root',
@@ -14,9 +15,9 @@ import { PlayerService } from './services/player.service';
   styleUrl: './app.component.css',
 })
 export class AppComponent {
-  constructor(player: PlayerService, data: DataService) {
+  constructor(player: PlayerService, queue: QueueService, data: DataService) {
     player.restoreCurrent();
-    if (!player.queue().some((musica) => !musica.titulo.trim() || !musica.artista?.trim())) return;
+    if (!queue.queue().some((musica) => !musica.titulo.trim() || !musica.artista?.trim())) return;
 
     void data.extrair('assets/musica.csv')
       .then(({ linhas }) => player.preencherMetadados(linhas))

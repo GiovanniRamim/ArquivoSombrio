@@ -32,7 +32,6 @@ export class DropdownDirective implements AcaoBotao {
   /** Executa a ação escolhida e fecha o menu. */
   selecionar(opcao: OpcaoDropdown): void {
     opcao.acao();
-    this.fechar();
   }
 
   /** Fecha o menu (Esc, clique no X ou escolha de opção). */

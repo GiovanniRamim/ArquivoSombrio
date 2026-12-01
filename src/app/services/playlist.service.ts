@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { ListaReproducao } from '../models/lista-reproducao.model';
 import { Musica } from '../models/musica.model';
+import { MusicaPlayer, getVideoId } from '../models/musica-player.model';
 import { Playlist } from '../models/playlist.model';
 import { CSVService } from './csv.service';
-import { getVideoId, MusicaPlayer, PlayerService } from './player.service';
+import { PlayerService } from './player.service';
+import { QueueService } from './queue.service';
 
 const PLAYLISTS_STORAGE_KEY = 'arquivo-sombrio.playlists';
 
@@ -19,6 +21,7 @@ export class PlaylistService {
   constructor(
     private readonly csvService: CSVService,
     private readonly player: PlayerService,
+    private readonly queue: QueueService,
   ) {
     this.listarPlaylists();
   }
@@ -38,7 +41,7 @@ export class PlaylistService {
   }
 
   salvarPlaylist(): Playlist | null {
-    const musicas = this.player.queue().map((faixa) => this.converterParaMusica(faixa));
+    const musicas = this.queue.queue().map((faixa) => this.converterParaMusica(faixa));
     const playlist = new Playlist(undefined, undefined, musicas);
     const playlists = [...this.playlistsSubject.value, playlist];
     return this.atualizarCacheEEstado(playlists, playlist) ? playlist : null;

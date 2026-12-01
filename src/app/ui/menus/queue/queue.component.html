@@ -3,15 +3,15 @@
 
   <arq-button dropdown rotulo="Fila" [opcoes]="opcoesFila"></arq-button>
 
-  @if (player.queue().length) {
+  @if (queue.queue().length) {
     <ol class="fila-lista">
-      @for (musica of player.queue(); track $index; let i = $index) {
-        <li class="fila-item" [class.ativo]="i === player.index()">
+      @for (musica of queue.queue(); track $index; let i = $index) {
+        <li class="fila-item" [class.ativo]="i === queue.index()">
           <button type="button" class="fila-tocar" (click)="tocar(i)">
             {{ rotulo(musica) }}
           </button>
           <button type="button" class="fila-acao" title="Subir" [disabled]="i === 0" (click)="mover(i, i - 1)">↑</button>
-          <button type="button" class="fila-acao" title="Descer" [disabled]="i === player.queue().length - 1" (click)="mover(i, i + 1)">↓</button>
+          <button type="button" class="fila-acao" title="Descer" [disabled]="i === queue.queue().length - 1" (click)="mover(i, i + 1)">↓</button>
           <button type="button" class="fila-acao" title="Remover" (click)="remover(i)">✖</button>
         </li>
       }

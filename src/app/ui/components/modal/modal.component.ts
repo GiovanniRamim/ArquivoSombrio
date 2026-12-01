@@ -60,8 +60,6 @@ export class ModalComponent {
   abrir(): void {
     this.aberto = true;
       requestAnimationFrame(() => {
-        const bounds = this.elemento.nativeElement.getBoundingClientRect();
-
         this.topo = this.ponteiroY;
         this.esquerda = this.ponteiroX;
 
