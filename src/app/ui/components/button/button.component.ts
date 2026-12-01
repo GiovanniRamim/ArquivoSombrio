@@ -44,7 +44,6 @@ export class ButtonComponent {
 
   onClick(): void {
     this.directive?.onClick();
-    this.modal?.alignWithMouse();
     this.acionar.emit();
   }
 
