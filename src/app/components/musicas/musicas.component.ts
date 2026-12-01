@@ -1,5 +1,6 @@
 import { Component, Input, inject } from '@angular/core';
-import { MusicaPlayer, PlayerService } from '../../services/player.service';
+import { MusicaPlayer } from '../../models/musica-player.model';
+import { PlayerService } from '../../services/feature/musicPlayer/player.service';
 
 @Component({
   selector: 'app-musicas',

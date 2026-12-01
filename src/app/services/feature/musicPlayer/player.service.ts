@@ -1,11 +1,13 @@
 import { Injectable, NgZone, computed, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject } from 'rxjs';
-import { MusicaPlayer, getVideoId } from '../models/musica-player.model';
-import { CachedQueue, CURRENT_QUEUE_CACHE_KEY } from './queue.service';
+import { MusicaPlayer, getVideoId } from '../../../models/musica-player.model';
+import { CachedQueue, CURRENT_QUEUE_CACHE_KEY } from './queue/queue.service';
+import { DataService } from '../../data/data.service';
+import { Musica } from '../../../models/musica.model';
 
-export type { MusicaPlayer } from '../models/musica-player.model';
-export { getVideoId } from '../models/musica-player.model';
+export type { MusicaPlayer } from '../../../models/musica-player.model';
+export { getVideoId } from '../../../models/musica-player.model';
 
 declare global {
   interface Window { YT: any; onYouTubeIframeAPIReady: () => void; }
@@ -50,8 +52,18 @@ export class PlayerService {
   private readonly currentSubject = new BehaviorSubject<MusicaPlayer | null>(null);
   readonly current$ = this.currentSubject.asObservable();
   readonly current = toSignal(this.current$, { initialValue: null });
+  readonly musicasTotais = signal<Musica[]>([]);
 
-  constructor(private zone: NgZone) {}
+  constructor(
+    private zone: NgZone,
+    private data: DataService,
+  ) {
+    void this.carregarMusicas()
+      .then((musicas) => this.musicasTotais.set(musicas))
+      .catch((error: unknown) => {
+        console.error('Não foi possível carregar as músicas.', error);
+      });
+  }
 
   /** Chamado uma vez pelo ModalLayer, com o id do elemento que hospeda o iframe */
   async init(elementId: string): Promise<void> {
@@ -290,4 +302,15 @@ export class PlayerService {
     return getVideoId(link) === this.currentVideoId();
   }
 
+  async carregarMusicas(caminho = 'assets/musica.csv'): Promise<Musica[]> {
+    const { linhas } = await this.data.extrair(caminho);
+
+    return linhas.map((linha) =>
+      new Musica(
+        (linha['Artista'] ?? '').trim(),
+        (linha['Obra'] ?? linha['Nome'] ?? '').trim(),
+        (linha['Link'] ?? '').trim(),
+      )
+    );
+  }
 }

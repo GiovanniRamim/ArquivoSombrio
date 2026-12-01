@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Musica } from '../../../models/musica.model';
-import { PlayerService } from '../../../services/player.service';
+import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
 import { ButtonComponent } from '../../components/button/button.component';
 import { PlayDirective } from '../../directives/button/play.directive';
 import { AdicionarDirective } from '../../directives/button/adicionar.directive';

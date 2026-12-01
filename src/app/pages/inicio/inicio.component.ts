@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PaginaService } from '../../services/pagina.service';
+import { PaginaService } from '../../services/ui/pagina.service';
 
 @Component({
   selector: 'app-inicio',

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Musica } from '../models/musica.model';
-import { Playlist } from '../models/playlist.model';
-import { CSVService } from './csv.service';
-import { PlayerService } from './player.service';
-import { PlaylistService } from './playlist.service';
+import { Musica } from '../../../../models/musica.model';
+import { Playlist } from '../../../../models/playlist.model';
+import { CSVService } from '../../../data/spreadsheet/csv.service';
+import { PlayerService } from '../player.service';
+import { PlaylistService } from '../playlist.service';
 
 describe('PlaylistService', () => {
   const cacheKey = 'arquivo-sombrio.playlists';

@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { TabelaDados } from '../models/tabela-dados.model';
-import { CSVService } from './csv.service';
-import { ODSService } from './ods.service';
-import { XLSXService } from './xlsx.service';
+import { TabelaDados } from '../../models/tabela-dados.model';
+import { CSVService } from './spreadsheet/csv.service';
+import { ODSService } from './spreadsheet/ods.service';
+import { XLSXService } from './spreadsheet/xlsx.service';
 
 @Injectable({
   providedIn: 'root',

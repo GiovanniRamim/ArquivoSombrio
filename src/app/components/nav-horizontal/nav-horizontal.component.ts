@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { PaginaService } from '../../services/pagina.service';
+import { PaginaService } from '../../services/ui/pagina.service';
 
 @Component({
   selector: 'app-nav-horizontal',

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
-import { ListaReproducao } from '../models/lista-reproducao.model';
-import { Musica } from '../models/musica.model';
-import { MusicaPlayer, getVideoId } from '../models/musica-player.model';
-import { Playlist } from '../models/playlist.model';
-import { CSVService } from './csv.service';
-import { PlayerService } from './player.service';
-import { QueueService } from './queue.service';
+import { ListaReproducao } from '../../../../models/lista-reproducao.model';
+import { Musica } from '../../../../models/musica.model';
+import { MusicaPlayer, getVideoId } from '../../../../models/musica-player.model';
+import { Playlist } from '../../../../models/playlist.model';
+import { CSVService } from '../../../data/spreadsheet/csv.service';
+import { PlayerService } from '../player.service';
+import { QueueService } from '../queue/queue.service';
 
 const PLAYLISTS_STORAGE_KEY = 'arquivo-sombrio.playlists';
 

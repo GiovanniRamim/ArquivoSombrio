@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PlayerService } from '../../services/player.service';
+import { PlayerService } from '../../services/feature/musicPlayer/player.service';
 import { MusicaComponent } from './musica.component';
 
 describe('MusicaComponent', () => {

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { PlayerService } from './player.service';
+import { PlayerService } from '../feature/musicPlayer/player.service';
 
 @Injectable({ providedIn: 'root' })
 export class PaginaService {

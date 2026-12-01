@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as XLSX from 'xlsx';
-import { TabelaDados } from '../models/tabela-dados.model';
+import { TabelaDados } from '../../../models/tabela-dados.model';
 
 @Injectable({
   providedIn: 'root',

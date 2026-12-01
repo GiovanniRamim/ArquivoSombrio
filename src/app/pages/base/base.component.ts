@@ -6,8 +6,8 @@ import { MidiasComponent } from '../midias/midias.component';
 import { LojasComponent } from '../lojas/lojas.component';
 import { BlogComponent } from '../blog/blog.component';
 import { InicioComponent } from '../inicio/inicio.component';
-import { PaginaService } from '../../services/pagina.service';
-import { PlayerService } from '../../services/player.service';
+import { PaginaService } from '../../services/ui/pagina.service';
+import { PlayerService } from '../../services/feature/musicPlayer/player.service';
 
 @Component({
   selector: 'app-base',

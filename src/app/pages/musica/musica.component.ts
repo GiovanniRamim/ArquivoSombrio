@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { TabelaComponent, AcaoLinha } from '../../components/tabela/tabela.component';
 import { Musica } from '../../models/musica.model';
-import { PlaylistService } from '../../services/playlist.service';
-import { PlayerService } from '../../services/player.service';
-import { QueueService } from '../../services/queue.service';
+import { PlaylistService } from '../../services/feature/musicPlayer/playlist/playlist.service';
+import { PlayerService } from '../../services/feature/musicPlayer/player.service';
+import { QueueService } from '../../services/feature/musicPlayer/queue/queue.service';
 
 @Component({
   selector: 'app-musica',

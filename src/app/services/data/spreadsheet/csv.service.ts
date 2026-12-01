@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TabelaDados } from '../models/tabela-dados.model';
+import { TabelaDados } from '../../../models/tabela-dados.model';
 
 @Injectable({
   providedIn: 'root',

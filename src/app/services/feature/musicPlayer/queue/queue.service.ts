@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { getVideoId, MusicaPlayer } from '../models/musica-player.model';
-import { PlayerService } from './player.service';
+import { getVideoId, MusicaPlayer } from '../../../../models/musica-player.model';
+import { PlayerService } from '../player.service';
 
 export const CURRENT_QUEUE_CACHE_KEY = 'arquivo-sombrio.current-queue';
 
@@ -102,14 +102,14 @@ export class QueueService {
     this.cacheQueue();
   }
 
-  adicionarAleatorias(quantidade: number, fonte: MusicaPlayer[]): void {
-    const embaralhadas = [...fonte];
+  adicionarAleatorias(quantidade: number): void {
+    const embaralhadas = [...this.player.musicasTotais()];
     for (let i = embaralhadas.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [embaralhadas[i], embaralhadas[j]] = [embaralhadas[j], embaralhadas[i]];
     }
     embaralhadas.slice(0, quantidade).forEach((musica) =>
-      this.adicionarNaFila(musica.link, { titulo: musica.titulo, artista: musica.artista })
+      this.adicionarNaFila(musica.Link, { titulo: musica.Obra, artista: musica.Artista })
     );
   }
 

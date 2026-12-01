@@ -1,6 +1,6 @@
 import { Directive, computed, forwardRef, inject, input } from '@angular/core';
 import { Musica } from '../../../models/musica.model';
-import { QueueService } from '../../../services/queue.service';
+import { QueueService } from '../../../services/feature/musicPlayer/queue/queue.service';
 import { AcaoBotao, DIRECTIVE_BUTTON } from '../../components/button/directive-button.token';
 
 @Directive({

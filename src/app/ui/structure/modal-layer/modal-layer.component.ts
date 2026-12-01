@@ -5,8 +5,8 @@ import { MusicPlayerComponent } from '../../menus/music-player/music-player.comp
 import { PlaylistComponent } from '../../menus/playlist/playlist.component';
 import { QueueComponent } from '../../menus/queue/queue.component';
 import { Musica } from '../../../models/musica.model';
-import { PlayerService } from '../../../services/player.service';
-import { PlaylistService } from '../../../services/playlist.service';
+import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
+import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
 
 @Component({
   selector: 'app-modal-layer',
