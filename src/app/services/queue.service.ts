@@ -102,8 +102,7 @@ export class QueueService {
     this.cacheQueue();
   }
 
-  adicionarAleatorias(quantidade: number): void {
-    fonte
+  adicionarAleatorias(quantidade: number, fonte: MusicaPlayer[]): void {
     const embaralhadas = [...fonte];
     for (let i = embaralhadas.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
