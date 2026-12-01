@@ -1,22 +1,14 @@
 import { Injectable, NgZone, computed, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject } from 'rxjs';
+import { MusicaPlayer, getVideoId } from '../models/musica-player.model';
+import { CachedQueue, CURRENT_QUEUE_CACHE_KEY } from './queue.service';
+
+export type { MusicaPlayer } from '../models/musica-player.model';
+export { getVideoId } from '../models/musica-player.model';
 
 declare global {
   interface Window { YT: any; onYouTubeIframeAPIReady: () => void; }
-}
-
-export interface MusicaPlayer { id: number | string; titulo: string; artista?: string; link: string; }
-
-export const getVideoId = (url = ''): string | undefined =>
-  url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1];
-
-const CURRENT_QUEUE_CACHE_KEY = 'arquivo-sombrio.current-queue';
-
-interface CachedQueue {
-  queue: MusicaPlayer[];
-  index: number;
-  current?: MusicaPlayer | null;
 }
 
 function isMusica(value: unknown): value is MusicaPlayer {
@@ -60,10 +52,6 @@ export class PlayerService {
   readonly current = toSignal(this.current$, { initialValue: null });
 
   constructor(private zone: NgZone) {}
-
-  private setCurrent(musica: MusicaPlayer | null): void {
-    this.currentSubject.next(musica);
-  }
 
   /** Chamado uma vez pelo ModalLayer, com o id do elemento que hospeda o iframe */
   async init(elementId: string): Promise<void> {
@@ -119,31 +107,20 @@ export class PlayerService {
     this.pollId = undefined;
   }
 
-  private loadCurrent() {
+  setCurrent(musica: MusicaPlayer | null): void {
+    this.currentSubject.next(musica);
+  }
+
+  loadCurrent() {
     const musica = this.current();
     const id = getVideoId(musica?.link);
     if (!musica || !id) {
-      this.cacheQueue();
       return;
     }
 
-    this.cacheQueue();
     if (this.ready && id) {
       this.currentTime.set(0);
       this.yt.loadVideoById(id);
-    }
-  }
-
-  private cacheQueue(): void {
-    try {
-      const cached: CachedQueue = {
-        queue: this.queue(),
-        index: this.index(),
-        current: this.current(),
-      };
-      window.localStorage.setItem(CURRENT_QUEUE_CACHE_KEY, JSON.stringify(cached));
-    } catch (error) {
-      console.error('Não foi possível salvar a fila atual no cache.', error);
     }
   }
 
@@ -233,15 +210,7 @@ export class PlayerService {
     if (alterou) {
       this.queue.set(fila);
       this.setCurrent(atualAtualizada);
-      this.cacheQueue();
     }
-  }
-
-  playQueue(list: MusicaPlayer[], i: number) {
-    this.queue.set(list);
-    this.index.set(i);
-    this.setCurrent(list[i] ?? null);
-    this.loadCurrent();
   }
 
   toggle() {
@@ -295,7 +264,6 @@ export class PlayerService {
 
     // clicou na música que já está carregada: alterna play/pause
     if (videoId === this.currentVideoId()) {
-      this.cacheQueue();
       this.toggle();
       return true;
     }

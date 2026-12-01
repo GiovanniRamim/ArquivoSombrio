@@ -3,6 +3,7 @@ import { TabelaComponent, AcaoLinha } from '../../components/tabela/tabela.compo
 import { Musica } from '../../models/musica.model';
 import { PlaylistService } from '../../services/playlist.service';
 import { PlayerService } from '../../services/player.service';
+import { QueueService } from '../../services/queue.service';
 
 @Component({
   selector: 'app-musica',
@@ -14,6 +15,7 @@ import { PlayerService } from '../../services/player.service';
 export class MusicaComponent {
   caminho = 'assets/musica.csv';
   musicPlayerService = inject(PlayerService);
+  private readonly queueService = inject(QueueService);
   private readonly playlistService = inject(PlaylistService);
 
   tocar = (musica: any) => {
@@ -24,7 +26,7 @@ export class MusicaComponent {
   };
 
   adicionarNaPlaylist = (musica: Record<string, string>) => {
-    this.musicPlayerService.adicionarNaFila(musica['Link'], {
+    this.queueService.adicionarNaFila(musica['Link'], {
       titulo: musica['Obra'] ?? musica['Nome'],
       artista: musica['Artista'],
     });

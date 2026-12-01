@@ -170,7 +170,7 @@ export class PlaylistService {
         artista: musica.Artista,
         link: musica.Link,
       }));
-      this.player.playQueue(fila, fila.length ? 0 : -1);
+      // this.player.playQueue(fila, fila.length ? 0 : -1);
       this.playlistsSubject.next(playlists);
       this.playlistAtualSubject.next(aberta);
       return true;

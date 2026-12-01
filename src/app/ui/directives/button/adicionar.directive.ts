@@ -1,6 +1,6 @@
 import { Directive, computed, forwardRef, inject, input } from '@angular/core';
 import { Musica } from '../../../models/musica.model';
-import { PlayerService } from '../../../services/player.service';
+import { QueueService } from '../../../services/queue.service';
 import { AcaoBotao, DIRECTIVE_BUTTON } from '../../components/button/directive-button.token';
 
 @Directive({
@@ -11,14 +11,14 @@ import { AcaoBotao, DIRECTIVE_BUTTON } from '../../components/button/directive-b
   ],
 })
 export class AdicionarDirective implements AcaoBotao {
-  private readonly player = inject(PlayerService);
+  private readonly queue = inject(QueueService);
 
   /** Música do botão. Sem música: a ação não faz nada. */
   readonly musica = input<Musica | null>(null);
 
   /** Mostra "-" se a música já estiver na fila, "+" caso contrário. */
   readonly icone = computed(() =>
-    this.player.estaNaLista(this.musica()?.Link ?? '') ? '-' : '+'
+    this.queue.estaNaLista(this.musica()?.Link ?? '') ? '-' : '+'
   );
 
   /** Adiciona à fila se não estiver; remove se já estiver. */
@@ -26,11 +26,11 @@ export class AdicionarDirective implements AcaoBotao {
     const m = this.musica();
     if (!m?.Link) return false;
 
-    const indice = this.player.indiceNaFila(m.Link);
+    const indice = this.queue.indiceNaFila(m.Link);
     if (indice >= 0) {
-      this.player.removerDaFila(indice);
+      this.queue.removerDaFila(indice);
       return true;
     }
-    return this.player.adicionarNaFila(m.Link, { titulo: m.Obra, artista: m.Artista });
+    return this.queue.adicionarNaFila(m.Link, { titulo: m.Obra, artista: m.Artista });
   }
 }

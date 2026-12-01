@@ -20,7 +20,7 @@ export class QueueComponent {
   fonte = input<MusicaPlayer[]>([]);
 
   readonly opcoesFila: OpcaoDropdown[] = [
-    { rotulo: 'Summon whispers', acao: () => this.player.adicionarAleatorias(5, this.fonte()) },
+    { rotulo: 'Summon whispers', acao: () => this.queue.adicionarAleatorias(5, this.fonte()) },
     { rotulo: 'Purge Spirits', acao: () => this.queue.limparFila() },
   ];
 
@@ -29,7 +29,7 @@ export class QueueComponent {
   }
 
   tocar(indice: number): void {
-    this.player.playQueue(this.queue.queue(), indice);
+    this.queue.playQueue(this.queue.queue(), indice);
   }
 
   remover(indice: number): void {
