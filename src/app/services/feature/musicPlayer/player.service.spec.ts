@@ -55,6 +55,41 @@ describe('PlayerService', () => {
     expect(player.current()?.link).toBe(queuedLink);
   });
 
+  it('plays a temporary queue without replacing the main queue', () => {
+    const mainQueue = [{
+      id: 'main-track',
+      titulo: 'Main track',
+      link: 'https://youtu.be/main-track',
+    }];
+    const temporaryQueue = [
+      {
+        id: 'playlist-track-1',
+        titulo: 'Playlist track 1',
+        link: 'https://youtu.be/playlist-track-1',
+      },
+      {
+        id: 'playlist-track-2',
+        titulo: 'Playlist track 2',
+        link: 'https://youtu.be/playlist-track-2',
+      },
+    ];
+    player.playQueue(mainQueue, 0);
+
+    expect(player.playTemporaryQueue(temporaryQueue)).toBeTrue();
+    expect(player.queue()).toEqual(mainQueue);
+    expect(player.index()).toBe(0);
+    expect(player.current()).toEqual(temporaryQueue[0]);
+    expect(player.filaTemporariaAtiva()).toBeTrue();
+
+    player.next();
+    expect(player.current()).toEqual(temporaryQueue[1]);
+    expect(player.queue()).toEqual(mainQueue);
+
+    player.playQueue(mainQueue, 0);
+    expect(player.current()).toEqual(mainQueue[0]);
+    expect(player.filaTemporariaAtiva()).toBeFalse();
+  });
+
   it('restores the cached queue and current track', () => {
     const first = {
       id: 'dQw4w9WgXcQ',

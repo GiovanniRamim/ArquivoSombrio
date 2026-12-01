@@ -16,6 +16,7 @@
                                 <small>{{ playlist.musicas.length }} músicas</small>
                             </span>
                             <div class="playlist-botoes">
+                                <button type="button" (click)="tocarPlaylistSalva(playlist)">Tocar</button>
                                 <button type="button" (click)="abrirPlaylistSalva(playlist)">Abrir</button>
                                 <button type="button" (click)="renomearPlaylistSalva(playlist)">Renomear</button>
                                 <button type="button" (click)="exportarPlaylistSalva(playlist)">Exportar</button>

@@ -45,6 +45,9 @@ export class PlayerService {
 
   readonly queue = signal<MusicaPlayer[]>([]);
   readonly index = signal(-1);
+  private readonly filaTemporaria = signal<MusicaPlayer[] | null>(null);
+  private readonly indiceFilaTemporaria = signal(-1);
+  readonly filaTemporariaAtiva = computed(() => this.filaTemporaria() !== null);
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
@@ -138,7 +141,31 @@ export class PlayerService {
 
   // ---- API pública ----
 
+  playQueue(queue: MusicaPlayer[], index: number): void {
+    this.filaTemporaria.set(null);
+    this.indiceFilaTemporaria.set(-1);
+    this.queue.set(queue);
+    this.index.set(index);
+    this.setCurrent(queue[index] ?? null);
+    this.loadCurrent();
+  }
+
+  playTemporaryQueue(queue: MusicaPlayer[], index = 0): boolean {
+    if (!queue.length || !Number.isInteger(index) || index < 0 || index >= queue.length) {
+      return false;
+    }
+
+    this.filaTemporaria.set(queue);
+    this.indiceFilaTemporaria.set(index);
+    this.setCurrent(queue[index]);
+    this.loadCurrent();
+    return true;
+  }
+
   restoreCurrent(): void {
+    this.filaTemporaria.set(null);
+    this.indiceFilaTemporaria.set(-1);
+
     let cached: string | null;
     try {
       cached = window.localStorage.getItem(CURRENT_QUEUE_CACHE_KEY);
@@ -230,6 +257,19 @@ export class PlayerService {
   }
 
   next() {
+    const filaTemporaria = this.filaTemporaria();
+    if (filaTemporaria) {
+      const n = filaTemporaria.length;
+      const indiceAtual = this.indiceFilaTemporaria();
+      if (n === 0 || (n <= 1 && indiceAtual >= 0)) return;
+
+      const indice = indiceAtual < 0 ? 0 : (indiceAtual + 1) % n;
+      this.indiceFilaTemporaria.set(indice);
+      this.setCurrent(filaTemporaria[indice]);
+      this.loadCurrent();
+      return;
+    }
+
     const n = this.queue().length;
     if (n === 0 || (n <= 1 && this.index() >= 0)) return;
     const index = this.index() < 0 ? 0 : (this.index() + 1) % n;
@@ -239,11 +279,16 @@ export class PlayerService {
   }
 
   prev() {
-    const n = this.queue().length;
-    if (this.currentTime() > 3 || n <= 1 || this.index() < 0) return this.seek(0);
-    const index = (this.index() - 1 + n) % n;
-    this.index.set(index);
-    this.setCurrent(this.queue()[index]);
+    const filaTemporaria = this.filaTemporaria();
+    const filaAtiva = filaTemporaria ?? this.queue();
+    const indiceAtual = filaTemporaria ? this.indiceFilaTemporaria() : this.index();
+    const n = filaAtiva.length;
+    if (this.currentTime() > 3 || n <= 1 || indiceAtual < 0) return this.seek(0);
+
+    const index = (indiceAtual - 1 + n) % n;
+    if (filaTemporaria) this.indiceFilaTemporaria.set(index);
+    else this.index.set(index);
+    this.setCurrent(filaAtiva[index]);
     this.loadCurrent();
   }
 
@@ -280,9 +325,22 @@ export class PlayerService {
       return true;
     }
 
+    const filaTemporaria = this.filaTemporaria();
+    const indiceTemporario = filaTemporaria?.findIndex((musica) =>
+      getVideoId(musica.link) === videoId
+    ) ?? -1;
+    if (filaTemporaria && indiceTemporario >= 0) {
+      this.indiceFilaTemporaria.set(indiceTemporario);
+      this.setCurrent(filaTemporaria[indiceTemporario]);
+      this.loadCurrent();
+      return true;
+    }
+
     // já está na fila: toca a partir dela, sem recriar a lista
     const existente = this.queue().findIndex((m) => getVideoId(m.link) === videoId);
     if (existente >= 0) {
+      this.filaTemporaria.set(null);
+      this.indiceFilaTemporaria.set(-1);
       this.index.set(existente);
       this.setCurrent(this.queue()[existente]);
       this.loadCurrent();
@@ -290,6 +348,8 @@ export class PlayerService {
     }
 
     // reproduz links avulsos sem adicioná-los à fila
+    this.filaTemporaria.set(null);
+    this.indiceFilaTemporaria.set(-1);
     this.index.set(-1);
     this.setCurrent({ id: videoId, titulo: info.titulo ?? '', artista: info.artista ?? '', link });
     this.loadCurrent();

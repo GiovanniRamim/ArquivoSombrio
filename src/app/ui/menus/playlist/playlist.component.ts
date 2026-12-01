@@ -51,6 +51,12 @@ export class PlaylistComponent {
     if (abriu) this.musicasModal?.abrir();
   }
 
+  tocarPlaylistSalva(playlist: Playlist): void {
+    this.mensagemPlaylists = this.playlistService.tocarPlaylist(playlist)
+      ? `Reproduzindo "${playlist.nome}" sem alterar a fila atual.`
+      : `Não foi possível reproduzir "${playlist.nome}".`;
+  }
+
   renomearPlaylistSalva(playlist: Playlist): void {
     const nome = window.prompt('Novo nome da playlist:', playlist.nome);
     if (nome === null) return;

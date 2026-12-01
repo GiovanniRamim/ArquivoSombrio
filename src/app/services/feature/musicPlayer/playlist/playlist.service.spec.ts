@@ -87,25 +87,47 @@ describe('PlaylistService', () => {
     expect(playlists.obterPlaylistAtual()?.id).toBe(playlistAtiva.id);
   });
 
-  it('loads the opened playlist into the player queue', () => {
+  it('opens a playlist without changing the player queue', () => {
     const playlist = playlists.criarPlaylist()!;
     const musica = new Musica('Artista', 'Obra', 'https://youtu.be/dQw4w9WgXcQ');
     playlists.salvarNaPlaylist(musica);
 
-    player.playQueue([{
+    const filaAtual = [{
       id: 'old-track',
       titulo: 'Old track',
       link: 'https://youtu.be/9bZkp7q19f0',
-    }], 0);
+    }];
+    player.playQueue(filaAtual, 0);
 
     expect(playlists.abrirPlaylist(playlist)).toBeTrue();
-    expect(player.queue()).toEqual([{
-      id: 'dQw4w9WgXcQ',
-      titulo: 'Obra',
-      artista: 'Artista',
-      link: musica.Link,
-    }]);
-    expect(player.current()?.link).toBe(musica.Link);
+    expect(player.queue()).toEqual(filaAtual);
+    expect(player.current()?.link).toBe(filaAtual[0].link);
+    expect(playlists.obterPlaylistAtual()?.id).toBe(playlist.id);
+  });
+
+  it('plays a playlist temporarily without changing the player queue', () => {
+    const playlist = playlists.criarPlaylist()!;
+    const primeira = new Musica('Artista', 'Primeira', 'https://youtu.be/dQw4w9WgXcQ');
+    const segunda = new Musica('Artista', 'Segunda', 'https://youtu.be/9bZkp7q19f0');
+    playlists.salvarNaPlaylist(primeira);
+    playlists.salvarNaPlaylist(segunda);
+
+    const filaAtual = [{
+      id: 'main-track',
+      titulo: 'Main track',
+      link: 'https://youtu.be/main-track',
+    }];
+    player.playQueue(filaAtual, 0);
+
+    expect(playlists.tocarPlaylist(playlist)).toBeTrue();
+    expect(player.queue()).toEqual(filaAtual);
+    expect(player.index()).toBe(0);
+    expect(player.current()?.link).toBe(primeira.Link);
+    expect(player.filaTemporariaAtiva()).toBeTrue();
+
+    player.next();
+    expect(player.current()?.link).toBe(segunda.Link);
+    expect(player.queue()).toEqual(filaAtual);
   });
 
   it('saves the player queue in a new playlist and exports it as CSV data', () => {

@@ -200,13 +200,6 @@ export class PlaylistService {
       const playlists = this.playlistsSubject.value.map((item) =>
         item.id === aberta.id ? aberta : item,
       );
-      const fila = aberta.musicas.map((musica) => ({
-        id: getVideoId(musica.Link) ?? musica.Link,
-        titulo: musica.Obra,
-        artista: musica.Artista,
-        link: musica.Link,
-      }));
-      // this.player.playQueue(fila, fila.length ? 0 : -1);
       this.playlistsSubject.next(playlists);
       this.playlistAtualSubject.next(aberta);
       return true;
@@ -214,6 +207,37 @@ export class PlaylistService {
       console.error(`Não foi possível abrir a playlist "${playlist.nome}".`, error);
       return false;
     }
+  }
+
+  tocarPlaylist(playlist: Playlist): boolean {
+    const playlistAlvo = this.playlistsSubject.value.find((item) => item.id === playlist.id);
+    if (!playlistAlvo) {
+      console.warn(`A playlist "${playlist.nome}" não está mais disponível.`);
+      return false;
+    }
+
+    const fila: MusicaPlayer[] = [];
+    for (const musica of playlistAlvo.musicas) {
+      const id = getVideoId(musica.Link);
+      if (!id) continue;
+
+      fila.push({
+        id,
+        titulo: musica.Obra,
+        artista: musica.Artista,
+        link: musica.Link,
+      });
+    }
+
+    if (!fila.length) {
+      console.warn(`A playlist "${playlistAlvo.nome}" não possui músicas reproduzíveis.`);
+      return false;
+    }
+    if (fila.length !== playlistAlvo.musicas.length) {
+      console.warn(`Algumas músicas da playlist "${playlistAlvo.nome}" possuem links inválidos e serão ignoradas.`);
+    }
+
+    return this.player.playTemporaryQueue(fila);
   }
 
   listarPlaylists(): void {

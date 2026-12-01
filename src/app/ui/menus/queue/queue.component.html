@@ -9,7 +9,7 @@
   @if (queue.queue().length) {
     <ol class="fila-lista">
       @for (musica of queue.queue(); track $index; let i = $index) {
-        <li class="fila-item" [class.ativo]="i === queue.index()">
+        <li class="fila-item" [class.ativo]="!queue.filaTemporariaAtiva() && i === queue.index()">
           <button type="button" class="fila-tocar" (click)="tocar(i)">
             {{ rotulo(musica) }}
           </button>

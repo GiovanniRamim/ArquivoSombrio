@@ -17,12 +17,10 @@ export class QueueService {
   readonly queue = this.player.queue;
   readonly index = this.player.index;
   readonly current = this.player.current;
+  readonly filaTemporariaAtiva = this.player.filaTemporariaAtiva;
 
   playQueue(list: MusicaPlayer[], i: number) {
-    this.queue.set(list);
-    this.index.set(i);
-    this.setCurrent(list[i] ?? null);
-    this.loadCurrent();
+    this.player.playQueue(list, i);
   }
 
   estaNaLista(link: string): boolean {
@@ -71,15 +69,14 @@ export class QueueService {
     const fila = this.queue();
     if (indice < 0 || indice >= fila.length) return;
 
-    const atual = this.current();
     const nova = fila.filter((_, i) => i !== indice);
     this.queue.set(nova);
 
-    if (atual) {
-      const idAtual = getVideoId(atual.link);
-      this.index.set(nova.findIndex((musica) => getVideoId(musica.link) === idAtual));
-    } else {
+    const indiceAtual = this.index();
+    if (indiceAtual === indice) {
       this.index.set(-1);
+    } else if (indiceAtual > indice) {
+      this.index.set(indiceAtual - 1);
     }
     this.cacheQueue();
   }
@@ -94,7 +91,7 @@ export class QueueService {
     const fila = [...this.queue()];
     if (de === para || de < 0 || para < 0 || de >= fila.length || para >= fila.length) return;
 
-    const atual = this.current();
+    const atual = this.queue()[this.index()] ?? null;
     const [item] = fila.splice(de, 1);
     fila.splice(para, 0, item);
     this.queue.set(fila);
@@ -115,10 +112,13 @@ export class QueueService {
 
   cacheQueue(): void {
     try {
+      const current = this.filaTemporariaAtiva()
+        ? this.queue()[this.index()] ?? null
+        : this.current();
       const cached: CachedQueue = {
         queue: this.queue(),
         index: this.index(),
-        current: this.current(),
+        current,
       };
       window.localStorage.setItem(CURRENT_QUEUE_CACHE_KEY, JSON.stringify(cached));
     } catch (error) {

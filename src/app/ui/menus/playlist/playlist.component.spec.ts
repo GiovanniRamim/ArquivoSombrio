@@ -23,6 +23,7 @@ describe('PlaylistComponent', () => {
         'criarPlaylist',
         'salvarPlaylist',
         'abrirPlaylist',
+        'tocarPlaylist',
         'renomearPlaylist',
         'exportarPlaylist',
         'deletarPlaylist',
@@ -74,6 +75,15 @@ describe('PlaylistComponent', () => {
       .componentInstance as ModalComponent;
 
     expect(modal.aberto).toBeFalse();
+  });
+
+  it('starts the selected playlist without changing the current queue', () => {
+    playlistService.tocarPlaylist.and.returnValue(true);
+
+    component.tocarPlaylistSalva(playlist);
+
+    expect(playlistService.tocarPlaylist).toHaveBeenCalledWith(playlist);
+    expect(component.mensagemPlaylists).toContain('sem alterar a fila atual');
   });
 
   it('removes a song from the playlist shown in the modal', () => {
