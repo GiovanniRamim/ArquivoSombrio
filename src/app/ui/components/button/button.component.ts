@@ -1,6 +1,6 @@
 import { Component, EventEmitter, HostListener, Input, Output, ViewChild, computed, effect, inject } from '@angular/core';
 import { DIRECTIVE_BUTTON } from './directive-button.token';
-import { OpenModalDirective } from '../../directives/button/open-modal.directive';
+import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({

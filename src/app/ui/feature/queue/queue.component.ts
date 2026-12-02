@@ -3,7 +3,7 @@ import { MusicaPlayer } from '../../../models/musica-player.model';
 import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
 import { QueueService } from '../../../services/feature/musicPlayer/queue/queue.service';
 import { ButtonComponent } from '../../components/button/button.component';
-import { OpenModalDirective } from '../../directives/button/open-modal.directive';
+import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
 
 @Component({
   selector: 'app-queue',

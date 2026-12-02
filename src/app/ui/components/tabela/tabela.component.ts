@@ -1,7 +1,7 @@
 import { Component, HostListener, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DataService } from '../../services/data/data.service';
-import { TabelaDados } from '../../models/tabela-dados.model';
+import { DataService } from '../../../services/data/data.service';
+import { TabelaDados } from '../../../models/tabela-dados.model';
 
 /** Ação exibida em cada linha da tabela. */
 export interface AcaoLinha {

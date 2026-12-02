@@ -5,9 +5,9 @@ import { Playlist } from '../../../models/playlist.model';
 import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
 import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
 import { ButtonComponent } from '../../components/button/button.component';
-import { PlayDirective } from '../../directives/button/play.directive';
-import { AdicionarAFilaDirective } from '../../directives/button/adicionarFila.directive';
-import { OpenModalDirective } from '../../directives/button/open-modal.directive';
+import { PlayDirective } from '../../../directives/feature/play.directive';
+import { AdicionarAFilaDirective } from '../../../directives/feature/adicionarFila.directive';
+import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
 import { PlaylistSelectorComponent } from '../playlistSelector/playlist-selector.component';
 
 @Component({

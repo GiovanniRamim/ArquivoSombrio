@@ -1,5 +1,5 @@
 import { Directive, forwardRef, input, signal } from '@angular/core';
-import { AcaoBotao, DIRECTIVE_BUTTON } from '../../components/button/directive-button.token';
+import { AcaoBotao, DIRECTIVE_BUTTON } from '../../ui/components/button/directive-button.token';
 
 @Directive({
   selector: '[open-modal]',

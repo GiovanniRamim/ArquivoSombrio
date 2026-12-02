@@ -4,9 +4,9 @@ import { Playlist } from '../../../models/playlist.model';
 import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
 import { ModalComponent } from '../../components/modal/modal.component';
 import { ButtonComponent } from '../../components/button/button.component';
-import { PlayDirective } from '../../directives/button/play.directive';
-import { PlaylistRemoverDirective } from '../../directives/button/playlist/playlistRemover.directive';
-import { OpenModalDirective } from '../../directives/button/open-modal.directive';
+import { PlayDirective } from '../../../directives/feature/play.directive';
+import { PlaylistRemoverDirective } from '../../../directives/feature/playlist/playlistRemover.directive';
+import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
 
 @Component({
   selector: 'app-playlist',

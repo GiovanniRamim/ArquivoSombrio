@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ButtonComponent } from './button.component';
-import { OpenModalDirective } from '../../directives/button/open-modal.directive';
+import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
 
 @Component({
   standalone: true,

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { TabelaComponent, AcaoLinha } from '../../components/tabela/tabela.component';
+import { TabelaComponent, AcaoLinha } from '../../ui/components/tabela/tabela.component';
 import { Musica } from '../../models/musica.model';
 import { PlaylistService } from '../../services/feature/musicPlayer/playlist/playlist.service';
 import { PlayerService } from '../../services/feature/musicPlayer/player.service';

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavHorizontalComponent } from './components/nav-horizontal/nav-horizontal.component';
-import { SubsectionsComponent } from './components/subsections/subsections.component';
+import { NavHorizontalComponent } from './ui/components/nav-horizontal/nav-horizontal.component';
+import { SubsectionsComponent } from './ui/components/subsections/subsections.component';
 import { ModalLayerComponent } from './ui/structure/modal-layer/modal-layer.component';
 import { DataService } from './services/data/data.service';
 import { PlayerService } from './services/feature/musicPlayer/player.service';

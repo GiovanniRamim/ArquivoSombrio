@@ -1,8 +1,8 @@
 import { Directive, forwardRef, inject, input, signal } from '@angular/core';
-import { Musica } from '../../../../models/musica.model';
-import { Playlist } from '../../../../models/playlist.model';
-import { PlaylistService } from '../../../../services/feature/musicPlayer/playlist/playlist.service';
-import { AcaoBotao, DIRECTIVE_BUTTON } from '../../../components/button/directive-button.token';
+import { Musica } from '../../../models/musica.model';
+import { Playlist } from '../../../models/playlist.model';
+import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
+import { AcaoBotao, DIRECTIVE_BUTTON } from '../../../ui/components/button/directive-button.token';
 
 @Directive({
   selector: '[playlistRemover]',
