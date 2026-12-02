@@ -2,10 +2,9 @@ import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { ListaReproducao } from '../../../../models/lista-reproducao.model';
 import { Musica } from '../../../../models/musica.model';
-import { MusicaPlayer, getVideoId } from '../../../../models/musica-player.model';
+import { getVideoId } from '../../../../models/musica-player.model';
 import { Playlist } from '../../../../models/playlist.model';
 import { CSVService } from '../../../data/spreadsheet/csv.service';
-import { PlayerService } from '../player.service';
 import { QueueService } from '../queue/queue.service';
 
 const PLAYLISTS_STORAGE_KEY = 'arquivo-sombrio.playlists';
@@ -20,7 +19,6 @@ export class PlaylistService {
 
   constructor(
     private readonly csvService: CSVService,
-    private readonly player: PlayerService,
     private readonly queue: QueueService,
   ) {
     this.listarPlaylists();
@@ -216,17 +214,12 @@ export class PlaylistService {
       return false;
     }
 
-    const fila: MusicaPlayer[] = [];
+    const fila: Musica[] = [];
     for (const musica of playlistAlvo.musicas) {
       const id = getVideoId(musica.Link);
       if (!id) continue;
 
-      fila.push({
-        id,
-        titulo: musica.Obra,
-        artista: musica.Artista,
-        link: musica.Link,
-      });
+      fila.push(new Musica(musica.Artista, musica.Obra, musica.Link));
     }
 
     if (!fila.length) {
@@ -237,7 +230,7 @@ export class PlaylistService {
       console.warn(`Algumas músicas da playlist "${playlistAlvo.nome}" possuem links inválidos e serão ignoradas.`);
     }
 
-    return this.player.playTemporaryQueue(fila);
+    return this.queue.playTemporaryQueue(fila);
   }
 
   listarPlaylists(): void {
@@ -264,8 +257,8 @@ export class PlaylistService {
     this.playlistAtualSubject.next(playlistAtual);
   }
 
-  private converterParaMusica(faixa: MusicaPlayer): Musica {
-    return new Musica(faixa.artista ?? '', faixa.titulo, faixa.link);
+  private converterParaMusica(faixa: Musica): Musica {
+    return new Musica(faixa.Artista, faixa.Obra, faixa.Link);
   }
 
   private clonarPlaylist(playlist: Playlist, musicas: Musica[]): Playlist {

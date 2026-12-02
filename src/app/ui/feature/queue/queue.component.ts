@@ -1,27 +1,26 @@
 import { Component, inject } from '@angular/core';
-import { MusicaPlayer } from '../../../models/musica-player.model';
-import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
+import { Musica } from '../../../models/musica.model';
 import { QueueService } from '../../../services/feature/musicPlayer/queue/queue.service';
 import { ButtonComponent } from '../../components/button/button.component';
 import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
+import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
 
 @Component({
   selector: 'app-queue',
   standalone: true,
-  imports: [ButtonComponent, OpenModalDirective],
+  imports: [ButtonComponent, OpenModalDirective, PlaylistAdicionarDirective],
   templateUrl: './queue.component.html',
   styleUrl: './queue.component.css'
 })
 export class QueueComponent {
-  player = inject(PlayerService);
   queue = inject(QueueService);
 
-  rotulo(musica: MusicaPlayer): string {
-    return musica.titulo || musica.link;
+  rotulo(musica: Musica): string {
+    return musica.Obra || musica.Link;
   }
 
   tocar(indice: number): void {
-    this.queue.playQueue(this.queue.queue(), indice);
+    this.queue.playWholeQueue(this.queue.queue(), indice);
   }
 
   remover(indice: number): void {

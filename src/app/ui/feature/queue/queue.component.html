@@ -16,6 +16,9 @@
           <button type="button" class="fila-acao" title="Subir" [disabled]="i === 0" (click)="mover(i, i - 1)">↑</button>
           <button type="button" class="fila-acao" title="Descer" [disabled]="i === queue.queue().length - 1" (click)="mover(i, i + 1)">↓</button>
           <button type="button" class="fila-acao" title="Remover" (click)="remover(i)">✖</button>
+          <arq-button open-modal rotulo="Ações">
+            <arq-button adicionarPlaylist rotulo="Adicionar à playlist" [musica]="musica"></arq-button>
+          </arq-button>
         </li>
       }
     </ol>

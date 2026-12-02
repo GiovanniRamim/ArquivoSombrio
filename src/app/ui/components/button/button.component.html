@@ -2,6 +2,17 @@
 
 @if (openModal) {
   <app-modal (fechado)="fecharModal()">
-    <ng-content></ng-content>
+    @if (playlistAdicionar) {
+      <ng-container cabecalho>
+        <span>Adicionar música a uma playlist</span>
+      </ng-container>
+    }
+    @if (playlistAdicionar; as adicionarPlaylist) {
+      <app-playlist-selector
+        [playlists]="adicionarPlaylist.playlists()"
+        (playlistSelecionada)="adicionarPlaylist.selecionarPlaylist($event)" />
+    } @else {
+      <ng-content></ng-content>
+    }
   </app-modal>
 }

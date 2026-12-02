@@ -3,12 +3,14 @@ import { Musica } from '../../../../models/musica.model';
 import { Playlist } from '../../../../models/playlist.model';
 import { CSVService } from '../../../data/spreadsheet/csv.service';
 import { PlayerService } from '../player.service';
+import { QueueService } from '../queue/queue.service';
 import { PlaylistService } from './playlist.service';
 
 describe('PlaylistService', () => {
   const cacheKey = 'arquivo-sombrio.playlists';
   let csv: jasmine.SpyObj<CSVService>;
   let player: PlayerService;
+  let queue: QueueService;
   let playlists: PlaylistService;
 
   beforeEach(() => {
@@ -18,11 +20,13 @@ describe('PlaylistService', () => {
     TestBed.configureTestingModule({
       providers: [
         PlayerService,
+        QueueService,
         PlaylistService,
         { provide: CSVService, useValue: csv },
       ],
     });
     player = TestBed.inject(PlayerService);
+    queue = TestBed.inject(QueueService);
     playlists = TestBed.inject(PlaylistService);
   });
 
@@ -92,16 +96,12 @@ describe('PlaylistService', () => {
     const musica = new Musica('Artista', 'Obra', 'https://youtu.be/dQw4w9WgXcQ');
     playlists.salvarNaPlaylist(musica);
 
-    const filaAtual = [{
-      id: 'old-track',
-      titulo: 'Old track',
-      link: 'https://youtu.be/9bZkp7q19f0',
-    }];
-    player.playQueue(filaAtual, 0);
+    const filaAtual = [new Musica('Artista', 'Old track', 'https://youtu.be/9bZkp7q19f0')];
+    queue.playWholeQueue(filaAtual, 0);
 
     expect(playlists.abrirPlaylist(playlist)).toBeTrue();
-    expect(player.queue()).toEqual(filaAtual);
-    expect(player.current()?.link).toBe(filaAtual[0].link);
+    expect(queue.queue()).toEqual(filaAtual);
+    expect(player.current()?.link).toBe(filaAtual[0].Link);
     expect(playlists.obterPlaylistAtual()?.id).toBe(playlist.id);
   });
 
@@ -112,32 +112,23 @@ describe('PlaylistService', () => {
     playlists.salvarNaPlaylist(primeira);
     playlists.salvarNaPlaylist(segunda);
 
-    const filaAtual = [{
-      id: 'main-track',
-      titulo: 'Main track',
-      link: 'https://youtu.be/main-track',
-    }];
-    player.playQueue(filaAtual, 0);
+    const filaAtual = [new Musica('Artista', 'Main track', 'https://youtu.be/aqz-KE-bpKQ')];
+    queue.playWholeQueue(filaAtual, 0);
 
     expect(playlists.tocarPlaylist(playlist)).toBeTrue();
-    expect(player.queue()).toEqual(filaAtual);
-    expect(player.index()).toBe(0);
+    expect(queue.queue()).toEqual(filaAtual);
+    expect(queue.index()).toBe(0);
     expect(player.current()?.link).toBe(primeira.Link);
-    expect(player.filaTemporariaAtiva()).toBeTrue();
+    expect(queue.filaTemporariaAtiva()).toBeTrue();
 
-    player.next();
+    queue.next();
     expect(player.current()?.link).toBe(segunda.Link);
-    expect(player.queue()).toEqual(filaAtual);
+    expect(queue.queue()).toEqual(filaAtual);
   });
 
   it('saves the player queue in a new playlist and exports it as CSV data', () => {
     const link = 'https://youtu.be/dQw4w9WgXcQ';
-    player.playQueue([{
-      id: 'dQw4w9WgXcQ',
-      titulo: 'Obra',
-      artista: 'Artista',
-      link,
-    }], 0);
+    queue.playWholeQueue([new Musica('Artista', 'Obra', link)], 0);
 
     const playlist = playlists.salvarPlaylist()!;
     expect(playlist.musicas).toEqual([new Musica('Artista', 'Obra', link)]);

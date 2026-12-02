@@ -1,14 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { Musica } from '../../../models/musica.model';
 import { PlayerService } from './player.service';
+import { QueueService } from './queue/queue.service';
 
 describe('PlayerService', () => {
   const cacheKey = 'arquivo-sombrio.current-queue';
   let player: PlayerService;
+  let queue: QueueService;
 
   beforeEach(() => {
     window.localStorage.removeItem(cacheKey);
-    TestBed.configureTestingModule({ providers: [PlayerService] });
+    TestBed.configureTestingModule({ providers: [PlayerService, QueueService] });
     player = TestBed.inject(PlayerService);
+    queue = TestBed.inject(QueueService);
   });
 
   afterEach(() => {
@@ -24,9 +28,9 @@ describe('PlayerService', () => {
       link,
     };
 
-    expect(player.playLink(link, { titulo: 'Never Gonna Give You Up', artista: 'Rick Astley' })).toBeTrue();
-    expect(player.queue()).toEqual([]);
-    expect(player.index()).toBe(-1);
+    expect(queue.playMusicInQueue(link, { titulo: 'Never Gonna Give You Up', artista: 'Rick Astley' })).toBeTrue();
+    expect(queue.queue()).toEqual([]);
+    expect(queue.index()).toBe(-1);
     expect(player.current()).toEqual(current);
     expect(JSON.parse(window.localStorage.getItem(cacheKey)!)).toEqual({
       queue: [],
@@ -38,56 +42,56 @@ describe('PlayerService', () => {
   it('keeps the current track separate while adding queued tracks', () => {
     const currentLink = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
     const queuedLink = 'https://www.youtube.com/watch?v=9bZkp7q19f0';
-    player.playLink(currentLink);
+    queue.playMusicInQueue(currentLink);
 
-    player.adicionarNaFila(queuedLink, { titulo: 'Gangnam Style', artista: 'PSY' });
+    queue.adicionarNaFila(queuedLink, { titulo: 'Gangnam Style', artista: 'PSY' });
 
-    expect(player.queue()).toEqual([{
-      id: '9bZkp7q19f0',
-      titulo: 'Gangnam Style',
-      artista: 'PSY',
-      link: queuedLink,
-    }]);
+    expect(queue.queue()).toEqual([new Musica('PSY', 'Gangnam Style', queuedLink)]);
     expect(player.current()?.link).toBe(currentLink);
 
-    player.next();
+    queue.next();
 
     expect(player.current()?.link).toBe(queuedLink);
   });
 
   it('plays a temporary queue without replacing the main queue', () => {
-    const mainQueue = [{
-      id: 'main-track',
-      titulo: 'Main track',
-      link: 'https://youtu.be/main-track',
-    }];
-    const temporaryQueue = [
-      {
-        id: 'playlist-track-1',
-        titulo: 'Playlist track 1',
-        link: 'https://youtu.be/playlist-track-1',
-      },
-      {
-        id: 'playlist-track-2',
-        titulo: 'Playlist track 2',
-        link: 'https://youtu.be/playlist-track-2',
-      },
+    const mainQueue = [
+      new Musica('Artista', 'Main track', 'https://youtu.be/aqz-KE-bpKQ'),
     ];
-    player.playQueue(mainQueue, 0);
+    const temporaryQueue = [
+      new Musica('Artista', 'Playlist track 1', 'https://youtu.be/dQw4w9WgXcQ'),
+      new Musica('Artista', 'Playlist track 2', 'https://youtu.be/9bZkp7q19f0'),
+    ];
+    queue.playWholeQueue(mainQueue, 0);
 
-    expect(player.playTemporaryQueue(temporaryQueue)).toBeTrue();
-    expect(player.queue()).toEqual(mainQueue);
-    expect(player.index()).toBe(0);
-    expect(player.current()).toEqual(temporaryQueue[0]);
-    expect(player.filaTemporariaAtiva()).toBeTrue();
+    expect(queue.playTemporaryQueue(temporaryQueue)).toBeTrue();
+    expect(queue.queue()).toEqual(mainQueue);
+    expect(queue.index()).toBe(0);
+    expect(player.current()).toEqual({
+      id: 'dQw4w9WgXcQ',
+      titulo: 'Playlist track 1',
+      artista: 'Artista',
+      link: temporaryQueue[0].Link,
+    });
+    expect(queue.filaTemporariaAtiva()).toBeTrue();
 
-    player.next();
-    expect(player.current()).toEqual(temporaryQueue[1]);
-    expect(player.queue()).toEqual(mainQueue);
+    queue.next();
+    expect(player.current()).toEqual({
+      id: '9bZkp7q19f0',
+      titulo: 'Playlist track 2',
+      artista: 'Artista',
+      link: temporaryQueue[1].Link,
+    });
+    expect(queue.queue()).toEqual(mainQueue);
 
-    player.playQueue(mainQueue, 0);
-    expect(player.current()).toEqual(mainQueue[0]);
-    expect(player.filaTemporariaAtiva()).toBeFalse();
+    queue.playWholeQueue(mainQueue, 0);
+    expect(player.current()).toEqual({
+      id: 'aqz-KE-bpKQ',
+      titulo: 'Main track',
+      artista: 'Artista',
+      link: mainQueue[0].Link,
+    });
+    expect(queue.filaTemporariaAtiva()).toBeFalse();
   });
 
   it('restores the cached queue and current track', () => {
@@ -108,9 +112,12 @@ describe('PlayerService', () => {
       index: 1,
     }));
 
-    player.restoreCurrent();
+    queue.restoreQueue();
 
-    expect(player.queue()).toEqual([first, second]);
+    expect(queue.queue()).toEqual([
+      new Musica('Rick Astley', 'Never Gonna Give You Up', first.link),
+      new Musica('PSY', 'Gangnam Style', second.link),
+    ]);
     expect(player.current()).toEqual(second);
   });
 
@@ -127,18 +134,18 @@ describe('PlayerService', () => {
       current,
     }));
 
-    player.restoreCurrent();
+    queue.restoreQueue();
 
-    expect(player.queue()).toEqual([]);
-    expect(player.index()).toBe(-1);
+    expect(queue.queue()).toEqual([]);
+    expect(queue.index()).toBe(-1);
     expect(player.current()).toEqual(current);
   });
 
   it('fills missing metadata on playlist tracks from the music catalog', () => {
     const link = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-    player.adicionarNaFila(link);
+    queue.adicionarNaFila(link);
 
-    player.preencherMetadados([{
+    queue.preencherMetadados([{
       Artista: 'Rick Astley',
       Obra: 'Never Gonna Give You Up',
       Link: link,

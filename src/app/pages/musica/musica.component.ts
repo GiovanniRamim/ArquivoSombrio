@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { TabelaComponent, AcaoLinha } from '../../ui/components/tabela/tabela.component';
 import { Musica } from '../../models/musica.model';
 import { PlaylistService } from '../../services/feature/musicPlayer/playlist/playlist.service';
-import { PlayerService } from '../../services/feature/musicPlayer/player.service';
 import { QueueService } from '../../services/feature/musicPlayer/queue/queue.service';
 
 @Component({
@@ -14,12 +13,11 @@ import { QueueService } from '../../services/feature/musicPlayer/queue/queue.ser
 })
 export class MusicaComponent {
   caminho = 'assets/musica.csv';
-  musicPlayerService = inject(PlayerService);
   private readonly queueService = inject(QueueService);
   private readonly playlistService = inject(PlaylistService);
 
   tocar = (musica: any) => {
-    this.musicPlayerService.playLink(musica.Link, {
+    this.queueService.playMusicInQueue(musica.Link, {
       titulo: musica.Obra ?? musica.Nome,
       artista: musica.Artista,
     });

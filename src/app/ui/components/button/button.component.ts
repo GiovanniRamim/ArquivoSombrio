@@ -1,12 +1,14 @@
 import { Component, EventEmitter, HostListener, Input, Output, ViewChild, computed, effect, inject } from '@angular/core';
 import { DIRECTIVE_BUTTON } from './directive-button.token';
 import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
+import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
 import { ModalComponent } from '../modal/modal.component';
+import { PlaylistSelectorComponent } from '../../feature/playlistSelector/playlist-selector.component';
 
 @Component({
   selector: 'arq-button',
   standalone: true,
-  imports: [ModalComponent],
+  imports: [ModalComponent, PlaylistSelectorComponent],
   templateUrl: './button.component.html',
 })
 export class ButtonComponent {
@@ -18,6 +20,11 @@ export class ButtonComponent {
 
   /** Diretiva que abre um modal com conteúdo projetado, se presente. */
   readonly openModal = this.directive instanceof OpenModalDirective ? this.directive : null;
+
+  /** Conteúdo especializado do modal para adicionar uma música a uma playlist. */
+  readonly playlistAdicionar = this.directive instanceof PlaylistAdicionarDirective
+    ? this.directive
+    : null;
 
   /** Ícone reativo: acompanha o signal da diretiva escolhida. */
   readonly icone = computed(() => this.directive?.icone() ?? '');

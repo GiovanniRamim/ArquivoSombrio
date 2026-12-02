@@ -1,19 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { PlayerService } from '../../services/feature/musicPlayer/player.service';
+import { Musica } from '../../models/musica.model';
+import { QueueService } from '../../services/feature/musicPlayer/queue/queue.service';
 import { MusicaComponent } from './musica.component';
 
 describe('MusicaComponent', () => {
   const cacheKey = 'arquivo-sombrio.current-queue';
-  let player: PlayerService;
+  let queue: QueueService;
   let component: MusicaComponent;
 
   beforeEach(() => {
     window.localStorage.removeItem(cacheKey);
     window.sessionStorage.removeItem('arquivo-sombrio.playlists');
     TestBed.configureTestingModule({
-      providers: [PlayerService],
+      providers: [QueueService],
     });
-    player = TestBed.inject(PlayerService);
+    queue = TestBed.inject(QueueService);
     component = TestBed.runInInjectionContext(() => new MusicaComponent());
   });
 
@@ -29,11 +30,8 @@ describe('MusicaComponent', () => {
       Artista: 'Artista A',
     });
 
-    expect(player.queue()).toEqual([{
-      id: 'dQw4w9WgXcQ',
-      link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      titulo: 'Música A',
-      artista: 'Artista A',
-    }]);
+    expect(queue.queue()).toEqual([
+      new Musica('Artista A', 'Música A', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+    ]);
   });
 });

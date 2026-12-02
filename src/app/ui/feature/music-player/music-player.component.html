@@ -18,19 +18,10 @@
     </div>
 
     <div class="control-section">
-        <button type="button" (click)="player.prev()" aria-label="Anterior">⏮</button>
+        <button type="button" (click)="queue.prev()" aria-label="Anterior">⏮</button>
         <arq-button play [musica]="musicaAtual()"></arq-button>
         <arq-button adicionar [musica]="musicaAtual()"></arq-button>
-        <arq-button
-            open-modal
-            #playlistModal="openModal"
-            [habilitado]="!!musicaAtual()?.Link?.trim()"
-            rotulo="♫">
-            <span cabecalho>Adicionar música a uma playlist</span>
-            <app-playlist-selector
-                [playlists]="playlists()"
-                (playlistSelecionada)="adicionarEmPlaylist($event, playlistModal)" />
-        </arq-button>
-        <button type="button" (click)="player.next()" aria-label="Próxima">⏭</button>
+        <arq-button adicionarPlaylist [musica]="musicaAtual()"></arq-button>
+        <button type="button" (click)="queue.next()" aria-label="Próxima">⏭</button>
     </div>
 </section>

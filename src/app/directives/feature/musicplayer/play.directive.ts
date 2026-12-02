@@ -1,7 +1,8 @@
 import { Directive, computed, forwardRef, inject, input } from '@angular/core';
-import { Musica } from '../../models/musica.model';
-import { PlayerService } from '../../services/feature/musicPlayer/player.service';
-import { AcaoBotao, DIRECTIVE_BUTTON } from '../../ui/components/button/directive-button.token';
+import { Musica } from '../../../models/musica.model';
+import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
+import { QueueService } from '../../../services/feature/musicPlayer/queue/queue.service';
+import { AcaoBotao, DIRECTIVE_BUTTON } from '../../../ui/components/button/directive-button.token';
 
 @Directive({
   selector: '[play]',
@@ -12,6 +13,7 @@ import { AcaoBotao, DIRECTIVE_BUTTON } from '../../ui/components/button/directiv
 })
 export class PlayDirective implements AcaoBotao {
   private readonly player = inject(PlayerService);
+  private readonly queue = inject(QueueService);
 
   /** Música do botão. Sem música: o ícone nunca alterna e a ação não faz nada. */
   readonly musica = input<Musica | null>(null);
@@ -28,6 +30,6 @@ export class PlayDirective implements AcaoBotao {
   onClick(): boolean {
     const m = this.musica();
     if (!m?.Link) return false;
-    return this.player.playLink(m.Link, { titulo: m.Obra, artista: m.Artista });
+    return this.queue.playMusicInQueue(m.Link, { titulo: m.Obra, artista: m.Artista });
   }
 }

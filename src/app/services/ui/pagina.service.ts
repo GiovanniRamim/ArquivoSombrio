@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { PlayerService } from '../feature/musicPlayer/player.service';
+import { QueueService } from '../feature/musicPlayer/queue/queue.service';
 
 @Injectable({ providedIn: 'root' })
 export class PaginaService {
   private readonly paginaSubject = new BehaviorSubject<string>('inicio');
-  private readonly player = inject(PlayerService);
+  private readonly queue = inject(QueueService);
 
   /** Página atualmente selecionada, emitida sempre que muda. */
   readonly pagina$: Observable<string> = this.paginaSubject.asObservable();
@@ -15,6 +15,6 @@ export class PaginaService {
   }
 
   tocar(musica: any) {
-    this.player.playLink(musica.Link);
+    this.queue.playMusicInQueue(musica.Link);
   }
 }
