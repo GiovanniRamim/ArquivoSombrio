@@ -1,7 +1,11 @@
 <button type="button" class="arq-button" (click)="onClick()">{{ texto() }}</button>
 
 @if (openModal) {
-  <app-modal (fechado)="fecharModal()">
+  <app-modal
+    [fundoTransparente]="openModal.fundoTransparente()"
+    [fecharAoClicarFora]="openModal.fecharAoClicarFora()"
+    [mostrarBotaoFechar]="openModal.mostrarBotaoFechar()"
+    (fechado)="fecharModal()">
     @if (playlistAdicionar) {
       <ng-container cabecalho>
         <span>Adicionar música a uma playlist</span>

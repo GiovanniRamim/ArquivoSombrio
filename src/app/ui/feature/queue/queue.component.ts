@@ -2,13 +2,13 @@ import { Component, inject } from '@angular/core';
 import { Musica } from '../../../models/musica.model';
 import { QueueService } from '../../../services/feature/musicPlayer/queue/queue.service';
 import { ButtonComponent } from '../../components/button/button.component';
-import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
+import { ArcButtonDirective } from '../../../directives/feature/open-modal.directive';
 import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
 
 @Component({
   selector: 'app-queue',
   standalone: true,
-  imports: [ButtonComponent, OpenModalDirective, PlaylistAdicionarDirective],
+  imports: [ButtonComponent, ArcButtonDirective, PlaylistAdicionarDirective],
   templateUrl: './queue.component.html',
   styleUrl: './queue.component.css'
 })

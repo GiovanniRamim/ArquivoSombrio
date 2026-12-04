@@ -1,6 +1,6 @@
 import { Component, EventEmitter, HostListener, Input, Output, ViewChild, computed, effect, inject } from '@angular/core';
 import { DIRECTIVE_BUTTON } from './directive-button.token';
-import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
+import { ArcButtonDirective } from '../../../directives/feature/open-modal.directive';
 import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
 import { ModalComponent } from '../modal/modal.component';
 import { PlaylistSelectorComponent } from '../../feature/playlistSelector/playlist-selector.component';
@@ -19,7 +19,7 @@ export class ButtonComponent {
   readonly directive = inject(DIRECTIVE_BUTTON, { self: true, optional: true })?.[0] ?? null;
 
   /** Diretiva que abre um modal com conteúdo projetado, se presente. */
-  readonly openModal = this.directive instanceof OpenModalDirective ? this.directive : null;
+  readonly openModal = this.directive instanceof ArcButtonDirective ? this.directive : null;
 
   /** Conteúdo especializado do modal para adicionar uma música a uma playlist. */
   readonly playlistAdicionar = this.directive instanceof PlaylistAdicionarDirective

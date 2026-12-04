@@ -1,9 +1,11 @@
     
 @if (aberto) {
+    @if (mostrarBotaoFechar) {
     <div class="modal-cabecalho" (pointerdown)="aoPressionar($event)">
         <ng-content select="[cabecalho]"></ng-content>
-        <button type="button" class="modal-fechar" (click)="fecharPeloUsuario()" aria-label="Fechar">×</button>
+            <button type="button" class="modal-fechar" (click)="fecharPeloUsuario()" aria-label="Fechar">×</button>       
     </div>
+}
 }
 <div class="modal-corpo">
     <ng-content></ng-content>

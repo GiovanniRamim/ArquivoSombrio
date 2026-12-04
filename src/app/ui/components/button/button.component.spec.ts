@@ -7,13 +7,13 @@ import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/
 import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
 
 import { ButtonComponent } from './button.component';
-import { OpenModalDirective } from '../../../directives/feature/open-modal.directive';
+import { ArcButtonDirective } from '../../../directives/feature/open-modal.directive';
 
 const playlist = new Playlist('playlist-id', 'Favoritas');
 
 @Component({
   standalone: true,
-  imports: [ButtonComponent, OpenModalDirective],
+  imports: [ButtonComponent, ArcButtonDirective],
   template: `
     <arq-button open-modal rotulo="Ações">
       <span>Conteúdo do modal</span>
@@ -21,6 +21,21 @@ const playlist = new Playlist('playlist-id', 'Favoritas');
   `
 })
 class ButtonProjectionHostComponent {}
+
+@Component({
+  standalone: true,
+  imports: [ButtonComponent, ArcButtonDirective],
+  template: `
+    <arq-button
+      open-modal
+      [fundoTransparente]="true"
+      [fecharAoClicarFora]="true"
+      [mostrarBotaoFechar]="false">
+      <span>Conteúdo configurado</span>
+    </arq-button>
+  `
+})
+class ConfiguredButtonModalHostComponent {}
 
 @Component({
   standalone: true,
@@ -45,7 +60,12 @@ describe('ButtonComponent', () => {
     playlistService.adicionarEmPlaylist.and.returnValue(true);
 
     await TestBed.configureTestingModule({
-      imports: [ButtonComponent, ButtonProjectionHostComponent, PlaylistAdicionarHostComponent],
+      imports: [
+        ButtonComponent,
+        ButtonProjectionHostComponent,
+        ConfiguredButtonModalHostComponent,
+        PlaylistAdicionarHostComponent,
+      ],
       providers: [{ provide: PlaylistService, useValue: playlistService }],
     })
     .compileComponents();
@@ -69,6 +89,37 @@ describe('ButtonComponent', () => {
 
     expect(hostFixture.nativeElement.querySelector('.modal-corpo').textContent).toContain('Conteúdo do modal');
     expect(hostFixture.nativeElement.querySelector('app-modal').classList).toContain('aberto');
+  });
+
+  it('forwards modal configuration from open-modal and closes on outside press', () => {
+    const hostFixture = TestBed.createComponent(ConfiguredButtonModalHostComponent);
+    hostFixture.detectChanges();
+
+    const button = hostFixture.nativeElement.querySelector('.arq-button') as HTMLButtonElement;
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    button.click();
+    hostFixture.detectChanges();
+
+    const modal = hostFixture.nativeElement.querySelector('app-modal') as HTMLElement;
+    expect(modal.classList).toContain('aberto');
+    expect(modal.classList).toContain('fundo-transparente');
+    expect(modal.querySelector('.modal-fechar')).toBeNull();
+
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    hostFixture.detectChanges();
+
+    expect(modal.classList).not.toContain('aberto');
+
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    button.click();
+    hostFixture.detectChanges();
+    expect(modal.classList).toContain('aberto');
+
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    button.click();
+    hostFixture.detectChanges();
+    expect(modal.classList).not.toContain('aberto');
   });
 
   it('renders the playlist selector and saves the music from its directive', () => {

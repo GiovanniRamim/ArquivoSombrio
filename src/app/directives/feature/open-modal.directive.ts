@@ -6,15 +6,20 @@ import { AcaoBotao, DIRECTIVE_BUTTON } from '../../ui/components/button/directiv
   exportAs: 'openModal',
   standalone: true,
   providers: [
-    { provide: DIRECTIVE_BUTTON, useExisting: forwardRef(() => OpenModalDirective), multi: true },
+    { provide: DIRECTIVE_BUTTON, useExisting: forwardRef(() => ArcButtonDirective), multi: true },
   ],
 })
-export class OpenModalDirective implements AcaoBotao {
+export class ArcButtonDirective implements AcaoBotao {
   /** Estado do modal: aberto ou fechado. */
   readonly aberto = signal(false);
 
   /** Impede a abertura quando a ação não está disponível. */
   readonly habilitado = input(true);
+
+  /** Configura a aparência e o fechamento do modal aberto por esta diretiva. */
+  readonly fundoTransparente = input(false);
+  readonly fecharAoClicarFora = input(false);
+  readonly mostrarBotaoFechar = input(true);
 
   /** Ícone fixo do botão. */
   readonly icone = signal('▾');
@@ -27,7 +32,7 @@ export class OpenModalDirective implements AcaoBotao {
     return true;
   }
 
-  /** Fecha o modal (Esc ou clique no X). */
+  /** Fecha o modal aberto por esta diretiva. */
   fechar(): void {
     this.aberto.set(false);
   }

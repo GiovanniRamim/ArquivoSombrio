@@ -1,7 +1,7 @@
 <section class="fila">
   <h3 class="fila-titulo">Fila atual</h3>
 
-  <arq-button open-modal rotulo="Fila">
+  <arq-button open-modal rotulo="Fila" [fundoTransparente]="true" [fecharAoClicarFora]="true" [mostrarBotaoFechar]="false">
     <button type="button" role="menuitem" (click)="queue.adicionarAleatorias(5)">Summon whispers</button>
     <button type="button" role="menuitem" (click)="queue.limparFila()">Purge Spirits</button>
   </arq-button>

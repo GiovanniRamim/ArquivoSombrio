@@ -26,6 +26,32 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
+:host(.aberto.fundo-transparente) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:host(.aberto.fundo-transparente)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--modal-imagem-fundo, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+:host(.aberto.fundo-transparente) .modal-cabecalho,
+:host(.aberto.fundo-transparente) .modal-corpo {
+  position: relative;
+  z-index: 1;
+}
+
 .modal-cabecalho {
   display: flex;
   align-items: center;

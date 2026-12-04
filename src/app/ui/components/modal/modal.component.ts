@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostBinding, HostListener, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostBinding, HostListener, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-modal',
@@ -11,7 +11,16 @@ export class ModalComponent {
   /** Indica se o modal está visível. */
   aberto = false;
 
-  /** Emitido quando o usuário fecha o modal pelo botão X. */
+  /** Exibe o modal sem fundo, borda ou sombra. */
+  @Input() fundoTransparente = false;
+
+  /** Fecha o modal quando ocorre um clique fora dele. */
+  @Input() fecharAoClicarFora = false;
+
+  /** Controla a exibição do botão X no cabeçalho. */
+  @Input() mostrarBotaoFechar = true;
+
+  /** Emitido quando o usuário fecha o modal pelo botão X ou fora dele. */
   @Output() fechado = new EventEmitter<void>();
 
   /** Posição em pixels após arraste; `null` mantém a posição padrão do CSS. */
@@ -27,6 +36,7 @@ export class ModalComponent {
 
     /*Última posição horizontal conhecida do ponteiro na janela. */
   private ponteiroX = 0;
+  private modalAbertoAntesDaInteracao: boolean | null = null;
 
   constructor(private readonly elemento: ElementRef<HTMLElement>) {}
 
@@ -34,6 +44,11 @@ export class ModalComponent {
   @HostBinding('class.aberto')
   get estaAberto(): boolean {
     return this.aberto;
+  }
+
+  @HostBinding('class.fundo-transparente')
+  get temFundoTransparente(): boolean {
+    return this.fundoTransparente;
   }
 
   @HostBinding('style.left.px')
@@ -76,10 +91,38 @@ export class ModalComponent {
     this.topo = null;
   }
 
-  /** Fecha pelo X e avisa quem usa o modal. */
+  /** Fecha por uma ação do usuário e avisa quem usa o modal. */
   fecharPeloUsuario(): void {
     this.fechar();
     this.fechado.emit();
+  }
+
+  @HostListener('document:pointerdown')
+  registrarEstadoAoPressionar(): void {
+    this.modalAbertoAntesDaInteracao = this.aberto;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  registrarEstadoAoTeclar(evento: KeyboardEvent): void {
+    if (evento.key === 'Enter' || evento.key === ' ') {
+      this.modalAbertoAntesDaInteracao = this.aberto;
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  tratarCliqueFora(evento: MouseEvent): void {
+    const estavaAberto = this.modalAbertoAntesDaInteracao ?? this.aberto;
+    this.modalAbertoAntesDaInteracao = null;
+    const alvo = evento.target;
+    if (
+      estavaAberto &&
+      this.aberto &&
+      this.fecharAoClicarFora &&
+      alvo instanceof Node &&
+      !this.elemento.nativeElement.contains(alvo)
+    ) {
+      this.fecharPeloUsuario();
+    }
   }
 
   /** Inicia o arraste ao pressionar o cabeçalho (ignora cliques em botões). */
