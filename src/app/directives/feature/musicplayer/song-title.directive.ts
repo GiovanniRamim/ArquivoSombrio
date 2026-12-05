@@ -1,5 +1,6 @@
 import { Directive, computed, inject } from '@angular/core';
 import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
+import { formatarDuracao } from '../../../utils/format-duration';
 
 @Directive({
   selector: '[song-title]',
@@ -17,15 +18,8 @@ export class SongTitleDirective {
 
     const artista = musica.artista?.trim();
     const titulo = musica.titulo.trim() || 'Música sem título';
-    const duracao = this.formatarDuracao(this.player.duration());
+    const duracao = formatarDuracao(this.player.duration());
 
     return `${artista ? `${artista} - ` : ''}${titulo} (${duracao})`;
   });
-
-  private formatarDuracao(segundos: number): string {
-    const duracaoValida = Number.isFinite(segundos) && segundos >= 0 ? segundos : 0;
-    const minutos = Math.floor(duracaoValida / 60);
-    const segundosRestantes = String(Math.floor(duracaoValida % 60)).padStart(2, '0');
-    return `${minutos}:${segundosRestantes}`;
-  }
 }

@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { getVideoId, MusicaPlayer } from '../../../../models/musica-player.model';
 import { Musica } from '../../../../models/musica.model';
 import { PlayerService } from '../player.service';
-import { isMusica } from '../../../../util/is-musica';
+import { isMusica } from '../../../../utils/is-musica';
 
 export const CURRENT_QUEUE_CACHE_KEY = 'arquivo-sombrio.current-queue';
 

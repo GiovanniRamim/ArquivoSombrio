@@ -5,6 +5,42 @@
 
 .songs-panel {
   width: 100%;
-  --tabela-altura: 60vh;
+  --tabela-altura: 40vh;
   height: var(--tabela-altura);
+}
+
+.tabela-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.tabela-acao {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #2a2f3a;
+  border-radius: 4px;
+  background-color: #222733;
+  color: #c9d1d9;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--tamanho-fonte-menu-musicas);
+  white-space: nowrap;
+}
+
+.tabela-acao:hover:not(:disabled),
+.tabela-acao:focus-visible {
+  background-color: #2a2f3a;
+}
+
+.tabela-acao:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tabela-acao-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  flex-direction: column;
 }

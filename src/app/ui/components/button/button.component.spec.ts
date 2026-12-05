@@ -6,14 +6,14 @@ import { Playlist } from '../../../models/playlist.model';
 import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
 import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
 
-import { ButtonComponent } from './button.component';
-import { ArcButtonDirective } from '../../../directives/feature/open-modal.directive';
+import { WmpButtonComponent } from './button.component';
+import { WmpButtonDirective } from '../../../directives/feature/modalButton.directive';
 
 const playlist = new Playlist('playlist-id', 'Favoritas');
 
 @Component({
   standalone: true,
-  imports: [ButtonComponent, ArcButtonDirective],
+  imports: [WmpButtonComponent, WmpButtonDirective],
   template: `
     <arq-button open-modal rotulo="Ações">
       <span>Conteúdo do modal</span>
@@ -24,7 +24,7 @@ class ButtonProjectionHostComponent {}
 
 @Component({
   standalone: true,
-  imports: [ButtonComponent, ArcButtonDirective],
+  imports: [WmpButtonComponent, WmpButtonDirective],
   template: `
     <arq-button
       open-modal
@@ -39,7 +39,7 @@ class ConfiguredButtonModalHostComponent {}
 
 @Component({
   standalone: true,
-  imports: [ButtonComponent, PlaylistAdicionarDirective],
+  imports: [WmpButtonComponent, PlaylistAdicionarDirective],
   template: '<arq-button adicionarPlaylist [musica]="musica"></arq-button>',
 })
 class PlaylistAdicionarHostComponent {
@@ -47,8 +47,8 @@ class PlaylistAdicionarHostComponent {
 }
 
 describe('ButtonComponent', () => {
-  let component: ButtonComponent;
-  let fixture: ComponentFixture<ButtonComponent>;
+  let component: WmpButtonComponent;
+  let fixture: ComponentFixture<WmpButtonComponent>;
   let playlistService: jasmine.SpyObj<PlaylistService>;
 
   beforeEach(async () => {
@@ -61,7 +61,7 @@ describe('ButtonComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ButtonComponent,
+        WmpButtonComponent,
         ButtonProjectionHostComponent,
         ConfiguredButtonModalHostComponent,
         PlaylistAdicionarHostComponent,
@@ -70,7 +70,7 @@ describe('ButtonComponent', () => {
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ButtonComponent);
+    fixture = TestBed.createComponent(WmpButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

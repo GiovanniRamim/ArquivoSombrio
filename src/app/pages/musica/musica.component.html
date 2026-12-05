@@ -5,7 +5,23 @@
       <app-music-player></app-music-player>
     </div>
     <div class="songs-panel">
-      <app-tabela [caminho]="caminho" [acoes]="acoes"></app-tabela>
+      <app-tabela [caminho]="caminho">
+        <ng-template #acoes let-linha>
+            <button type="button" class="tabela-acao" aria-label="Tocar música" title="Tocar música"
+              (click)="tocar(linha)">▶</button>
+            <arq-button open-modal rotulo="Fila" [fundoTransparente]="false" [fecharAoClicarFora]="true" [mostrarBotaoFechar]="false">
+              <div class="tabela-acao-container">
+                <button type="button" class="tabela-acao" aria-label="Abrir no YouTube" title="Abrir no YouTube"
+                  (click)="acessarNoYoutube(linha)">↗</button>
+                <button type="button" class="tabela-acao" [attr.aria-label]="rotuloPlaylistAtual(linha)"
+                  [title]="rotuloPlaylistAtual(linha)" [disabled]="!podeAdicionarNaPlaylistAtual()"
+                  (click)="alternarNaPlaylistAtual(linha)">{{ iconePlaylistAtual(linha) }}</button>
+                <button type="button" class="tabela-acao" aria-label="Adicionar à fila" title="Adicionar à fila"
+                  (click)="adicionarNaFila(linha)">➕</button>
+              </div>
+          </arq-button>
+        </ng-template>
+      </app-tabela>
     </div>
     <div class="playlist-panel">
       <app-playlist></app-playlist>

@@ -1,4 +1,5 @@
 :host {
+  --tamanho-fonte-menu-musicas: 0.8rem;
   display: flex;
   flex-direction: column;
   height: 100vh;

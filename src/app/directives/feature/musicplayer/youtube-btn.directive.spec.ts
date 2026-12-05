@@ -2,12 +2,12 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MusicaPlayer } from '../../../models/musica-player.model';
 import { PlayerService } from '../../../services/feature/musicPlayer/player.service';
-import { ButtonComponent } from '../../../ui/components/button/button.component';
+import { WmpButtonComponent } from '../../../ui/components/button/button.component';
 import { YoutubeBtnDirective } from './youtube-btn.directive';
 
 @Component({
   standalone: true,
-  imports: [ButtonComponent, YoutubeBtnDirective],
+  imports: [WmpButtonComponent, YoutubeBtnDirective],
   template: '<arq-button youtube-btn></arq-button>',
 })
 class YoutubeBtnHostComponent {}

@@ -3,15 +3,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Playlist } from '../../../models/playlist.model';
 import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
 import { ModalComponent } from '../../components/modal/modal.component';
-import { ButtonComponent } from '../../components/button/button.component';
+import { WmpButtonComponent } from '../../components/button/button.component';
 import { PlayDirective } from '../../../directives/feature/musicplayer/play.directive';
 import { PlaylistRemoverDirective } from '../../../directives/feature/playlist/playlistRemover.directive';
-import { ArcButtonDirective } from '../../../directives/feature/open-modal.directive';
+import { WmpButtonDirective } from '../../../directives/feature/modalButton.directive';
 
 @Component({
   selector: 'app-playlist',
   standalone: true,
-  imports: [ModalComponent, ButtonComponent, PlayDirective, PlaylistRemoverDirective, ArcButtonDirective],
+  imports: [ModalComponent, WmpButtonComponent, PlayDirective, PlaylistRemoverDirective, WmpButtonDirective],
   templateUrl: './playlist.component.html',
   styleUrl: './playlist.component.css'
 })

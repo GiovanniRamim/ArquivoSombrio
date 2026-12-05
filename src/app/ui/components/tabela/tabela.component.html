@@ -18,7 +18,8 @@
         </tr>
         <tr class="linha-filtro">
           <th *ngFor="let coluna of dados.colunas">
-            <input
+            @if (coluna != colunaLink) {
+              <input
               type="text"
               class="filtro"
               placeholder="Filtrar..."
@@ -26,6 +27,8 @@
               (input)="atualizarFiltro(coluna, $any($event.target).value)"
               [attr.aria-label]="'Filtrar ' + coluna"
             />
+            }
+            
           </th>
         </tr>
       </thead>
@@ -33,24 +36,12 @@
         <tr *ngFor="let linha of linhasFiltradas">
           <td *ngFor="let coluna of dados.colunas">
             <ng-container *ngIf="coluna === colunaLink && linha[coluna]; else texto">
-              <div class="dropdown">
-                <ng-container *ngIf="acoes; else acaoPadrao">
-                  <button
-                    *ngFor="let a of acoes"
-                    type="button"
-                    class="item-botao"
-                    [attr.aria-label]="obterRotuloAcao(a, linha)"
-                    [disabled]="acaoDesabilitada(a, linha)"
-                    (click)="a.executar(linha)"
-                  >
-                    {{ obterIconeAcao(a, linha) }}
-                    <span class="tooltip" role="tooltip">{{ obterRotuloAcao(a, linha) }}</span>
-                  </button>
+              <ng-container *ngIf="acoesTemplate; else linkComoTexto">
+                <ng-container
+                  *ngTemplateOutlet="acoesTemplate; context: { $implicit: linha }">
                 </ng-container>
-                <ng-template #acaoPadrao>
-                  <button type="button" class="item-botao" (click)="executeCustomAction(linha)">Do Something</button>
-                </ng-template>
-              </div>
+              </ng-container>
+              <ng-template #linkComoTexto>{{ linha[coluna] }}</ng-template>
             </ng-container>
             <ng-template #texto>{{ linha[coluna] }}</ng-template>
           </td>

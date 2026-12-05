@@ -1,15 +1,7 @@
-import { Component, HostListener, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, ContentChild, Input, OnChanges, SimpleChanges, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataService } from '../../../services/data/data.service';
 import { TabelaDados } from '../../../models/tabela-dados.model';
-
-/** Ação exibida em cada linha da tabela. */
-export interface AcaoLinha {
-  rotulo: string | ((linha: Record<string, string>) => string);
-  icone: string | ((linha: Record<string, string>) => string);
-  executar: (linha: Record<string, string>) => void;
-  desabilitada?: (linha: Record<string, string>) => boolean;
-}
 
 @Component({
   selector: 'app-tabela',
@@ -21,16 +13,13 @@ export interface AcaoLinha {
 export class TabelaComponent implements OnChanges {
   /** Caminho da planilha local, ex.: assets/literatura.csv */
   @Input() caminho = '';
-  @Input() acao = (linha: any) => {};
-  /** Lista de ações por linha. Se não informada, usa `acao` com o botão padrão. */
-  @Input() acoes: AcaoLinha[] | null = null;
+
+  @ContentChild('acoes', { read: TemplateRef })
+  acoesTemplate?: TemplateRef<{ $implicit: Record<string, string> }>;
 
   dados: TabelaDados | null = null;
   carregando = false;
   erro: string | null = null;
-
-  /** Linha cujo menu de link está aberto, ou null. */
-  menuAberto: Record<string, string> | null = null;
 
   /** Filtro de pesquisa por coluna: { nomeDaColuna: termo } */
   filtros: Record<string, string> = {};
@@ -40,7 +29,6 @@ export class TabelaComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['caminho']) {
       this.filtros = {};
-      this.menuAberto = null;
       this.carregar();
     }
   }
@@ -68,25 +56,10 @@ export class TabelaComponent implements OnChanges {
 
   atualizarFiltro(coluna: string, valor: string): void {
     this.filtros = { ...this.filtros, [coluna]: valor };
-    this.menuAberto = null;
   }
 
   limparFiltros(): void {
     this.filtros = {};
-    this.menuAberto = null;
-  }
-
-  alternarMenu(linha: Record<string, string>): void {
-    this.menuAberto = this.menuAberto === linha ? null : linha;
-  }
-
-  /** Fecha o menu ao clicar fora do dropdown. */
-  @HostListener('document:click', ['$event'])
-  fecharMenuAoClicarFora(event: Event): void {
-    const alvo = event.target as HTMLElement;
-    if (!alvo.closest('.dropdown')) {
-      this.menuAberto = null;
-    }
   }
 
   /** Remove acentos e diferencia maiúsculas/minúsculas para a comparação. */
@@ -114,19 +87,4 @@ export class TabelaComponent implements OnChanges {
       .finally(() => (this.carregando = false));
   }
 
-  executeCustomAction(linha: any) {
-    this.acao(linha);
-  }
-
-  obterRotuloAcao(acao: AcaoLinha, linha: Record<string, string>): string {
-    return typeof acao.rotulo === 'function' ? acao.rotulo(linha) : acao.rotulo;
-  }
-
-  obterIconeAcao(acao: AcaoLinha, linha: Record<string, string>): string {
-    return typeof acao.icone === 'function' ? acao.icone(linha) : acao.icone;
-  }
-
-  acaoDesabilitada(acao: AcaoLinha, linha: Record<string, string>): boolean {
-    return acao.desabilitada?.(linha) ?? false;
-  }
 }

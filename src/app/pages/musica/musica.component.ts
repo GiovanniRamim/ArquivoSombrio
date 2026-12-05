@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { TabelaComponent, AcaoLinha } from '../../ui/components/tabela/tabela.component';
+import { TabelaComponent } from '../../ui/components/tabela/tabela.component';
 import { Musica } from '../../models/musica.model';
 import { PlaylistService } from '../../services/feature/musicPlayer/playlist/playlist.service';
 import { QueueService } from '../../services/feature/musicPlayer/queue/queue.service';
@@ -7,11 +7,21 @@ import { ModalComponent } from '../../ui/components/modal/modal.component';
 import { PlaylistComponent } from '../../ui/feature/playlist/playlist.component';
 import { MusicPlayerComponent } from '../../ui/feature/music-player/music-player.component';
 import { QueueComponent } from '../../ui/feature/queue/queue.component';
+import { WmpButtonComponent } from '../../ui/components/button/button.component';
+import { WmpButtonDirective } from '../../directives/feature/modalButton.directive';
 
 @Component({
   selector: 'app-musica',
   standalone: true,
-  imports: [TabelaComponent, ModalComponent, PlaylistComponent, MusicPlayerComponent, QueueComponent],
+  imports: [
+    TabelaComponent, 
+    ModalComponent, 
+    PlaylistComponent, 
+    MusicPlayerComponent,
+    QueueComponent,
+    WmpButtonDirective,
+    WmpButtonComponent
+  ],
   templateUrl: './musica.component.html',
   styleUrl: './musica.component.css',
 })
@@ -20,23 +30,34 @@ export class MusicaComponent {
   private readonly queueService = inject(QueueService);
   private readonly playlistService = inject(PlaylistService);
 
-  tocar = (musica: any) => {
-    this.queueService.playMusicInQueue(musica.Link, {
-      titulo: musica.Obra ?? musica.Nome,
-      artista: musica.Artista,
-    });
-  };
+  tocar(musica: Record<string, string>): void {
+    const link = musica['Link'];
+    if (!link) return;
 
-  adicionarNaPlaylist = (musica: Record<string, string>) => {
-    this.queueService.adicionarNaFila(musica['Link'], {
+    this.queueService.playMusicInQueue(link, {
       titulo: musica['Obra'] ?? musica['Nome'],
       artista: musica['Artista'],
     });
-  };
+  }
 
-  alternarNaPlaylistAtual = (musica: Record<string, string>) => {
+  acessarNoYoutube(musica: Record<string, string>): void {
+    const link = musica['Link'];
+    if (link) window.open(link, '_blank', 'noopener');
+  }
+
+  adicionarNaFila(musica: Record<string, string>): void {
+    const link = musica['Link'];
+    if (!link) return;
+
+    this.queueService.adicionarNaFila(link, {
+      titulo: musica['Obra'] ?? musica['Nome'],
+      artista: musica['Artista'],
+    });
+  }
+
+  alternarNaPlaylistAtual(musica: Record<string, string>): void {
     this.playlistService.alternarMusicaNaPlaylist(this.converterMusica(musica));
-  };
+  }
 
   private converterMusica(musica: Record<string, string>): Musica {
     return new Musica(
@@ -46,25 +67,17 @@ export class MusicaComponent {
     );
   }
 
-  private rotuloPlaylistAtual(musica: Record<string, string>): string {
+  rotuloPlaylistAtual(musica: Record<string, string>): string {
     return this.playlistService.estaNaPlaylistAtual(this.converterMusica(musica))
       ? 'Retirar da playlist atual'
       : 'Adicionar à playlist atual';
   }
 
-  private iconePlaylistAtual(musica: Record<string, string>): string {
+  iconePlaylistAtual(musica: Record<string, string>): string {
     return this.playlistService.estaNaPlaylistAtual(this.converterMusica(musica)) ? '−' : '＋';
   }
 
-  acoes: AcaoLinha[] = [
-    { rotulo: 'Play', icone: '▶', executar: (linha) => this.tocar(linha) },
-    { rotulo: 'Acessar no YouTube', icone: '↗', executar: (linha) => window.open(linha['Link'], '_blank', 'noopener') },
-    {
-      rotulo: (linha) => this.rotuloPlaylistAtual(linha),
-      icone: (linha) => this.iconePlaylistAtual(linha),
-      executar: (linha) => this.alternarNaPlaylistAtual(linha),
-      desabilitada: () => !this.playlistService.obterPlaylistAtual(),
-    },
-    { rotulo: 'Adicionar à fila', icone: '➕', executar: (linha) => this.adicionarNaPlaylist(linha) },
-  ];
+  podeAdicionarNaPlaylistAtual(): boolean {
+    return !!this.playlistService.obterPlaylistAtual();
+  }
 }

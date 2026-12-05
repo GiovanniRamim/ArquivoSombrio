@@ -6,10 +6,10 @@ import { AcaoBotao, DIRECTIVE_BUTTON } from '../../ui/components/button/directiv
   exportAs: 'openModal',
   standalone: true,
   providers: [
-    { provide: DIRECTIVE_BUTTON, useExisting: forwardRef(() => ArcButtonDirective), multi: true },
+    { provide: DIRECTIVE_BUTTON, useExisting: forwardRef(() => WmpButtonDirective), multi: true },
   ],
 })
-export class ArcButtonDirective implements AcaoBotao {
+export class WmpButtonDirective implements AcaoBotao {
   /** Estado do modal: aberto ou fechado. */
   readonly aberto = signal(false);
 

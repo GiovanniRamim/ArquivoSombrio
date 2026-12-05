@@ -4,7 +4,7 @@ import { Musica } from '../../../models/musica.model';
 import { Playlist } from '../../../models/playlist.model';
 import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/playlist.service';
 import { DIRECTIVE_BUTTON } from '../../../ui/components/button/directive-button.token';
-import { ArcButtonDirective } from '../open-modal.directive';
+import { WmpButtonDirective } from '../modalButton.directive';
 
 @Directive({
   selector: '[adicionarPlaylist]',
@@ -18,7 +18,7 @@ import { ArcButtonDirective } from '../open-modal.directive';
     },
   ],
 })
-export class PlaylistAdicionarDirective extends ArcButtonDirective {
+export class PlaylistAdicionarDirective extends WmpButtonDirective {
   private readonly playlistService = inject(PlaylistService);
 
   readonly musica = input<Musica | null>(null);
