@@ -14,6 +14,9 @@ export class TabelaComponent implements OnChanges {
   /** Caminho da planilha local, ex.: assets/literatura.csv */
   @Input() caminho = '';
 
+  /** Dados fornecidos diretamente, usados quando a tabela representa uma coleção dinâmica. */
+  @Input() dadosEntrada: TabelaDados | null = null;
+
   @ContentChild('acoes', { read: TemplateRef })
   acoesTemplate?: TemplateRef<{ $implicit: Record<string, string> }>;
 
@@ -27,9 +30,15 @@ export class TabelaComponent implements OnChanges {
   constructor(private dataService: DataService) {}
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dadosEntrada']) {
+      this.dados = this.dadosEntrada;
+      this.carregando = false;
+      this.erro = null;
+    }
+
     if (changes['caminho']) {
       this.filtros = {};
-      this.carregar();
+      if (!this.dadosEntrada) this.carregar();
     }
   }
 

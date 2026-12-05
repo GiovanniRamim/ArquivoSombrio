@@ -1,25 +1,31 @@
 <section class="fila">
   <arq-button open-modal rotulo="Fila" [fundoTransparente]="true" [fecharAoClicarFora]="true" [mostrarBotaoFechar]="false">
-    <button type="button" role="menuitem" (click)="queue.adicionarAleatorias(5)">Summon whispers</button>
-    <button type="button" role="menuitem" (click)="queue.limparFila()">Purge Spirits</button>
+    <button type="button" role="menuitem" (click)="queue.adicionarAleatorias(5)">Adicionar 5 músicas aleatórias</button>
+    <button type="button" role="menuitem" (click)="queue.limparFila()">Limpar fila</button>
   </arq-button>
 
   @if (queue.queue().length) {
-    <ol class="fila-lista">
-      @for (musica of queue.queue(); track $index; let i = $index) {
-        <li class="fila-item" [class.ativo]="!queue.filaTemporariaAtiva() && i === queue.index()">
-          <button type="button" class="fila-tocar" (click)="tocar(i)">
-            {{ rotulo(musica) }}
-          </button>
-          <button type="button" class="fila-acao" title="Subir" [disabled]="i === 0" (click)="mover(i, i - 1)">↑</button>
-          <button type="button" class="fila-acao" title="Descer" [disabled]="i === queue.queue().length - 1" (click)="mover(i, i + 1)">↓</button>
-          <button type="button" class="fila-acao" title="Remover" (click)="remover(i)">✖</button>
+    <app-tabela [dadosEntrada]="dadosFila()">
+      <ng-template #acoes let-linha>
+        <div class="fila-acoes">
+          <arq-button play [musica]="musicaDaLinha(linha)"></arq-button>
           <arq-button open-modal rotulo="Ações">
-            <arq-button adicionarPlaylist rotulo="Adicionar à playlist" [musica]="musica"></arq-button>
+            <div class="fila-acoes-menu">
+              <button type="button" class="fila-acao" aria-label="Abrir no YouTube" title="Abrir no YouTube"
+                (click)="acessarNoYoutube(linha)">↗</button>
+              <button type="button" class="fila-acao" aria-label="Mover para cima" title="Mover para cima"
+                [disabled]="indiceDaLinha(linha) === 0" (click)="moverDaLinha(linha, -1)">↑</button>
+              <button type="button" class="fila-acao" aria-label="Mover para baixo" title="Mover para baixo"
+                [disabled]="indiceDaLinha(linha) === queue.queue().length - 1"
+                (click)="moverDaLinha(linha, 1)">↓</button>
+              <button type="button" class="fila-acao" aria-label="Remover da fila" title="Remover da fila"
+                (click)="removerDaLinha(linha)">✖</button>
+              <arq-button adicionarPlaylist rotulo="Adicionar à playlist" [musica]="musicaDaLinha(linha)"></arq-button>
+            </div>
           </arq-button>
-        </li>
-      }
-    </ol>
+        </div>
+      </ng-template>
+    </app-tabela>
   } @else {
     <p class="fila-vazia">A fila está vazia.</p>
   }

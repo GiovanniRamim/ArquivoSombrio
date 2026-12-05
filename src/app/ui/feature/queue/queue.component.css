@@ -1,0 +1,31 @@
+.fila-acoes,
+.fila-acoes-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.fila-acoes-menu {
+  flex-direction: column;
+  margin-bottom: 0.5rem;
+}
+
+.fila-acao {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #2a2f3a;
+  border-radius: 4px;
+  background-color: #222733;
+  color: #c9d1d9;
+  cursor: pointer;
+  font: inherit;
+}
+
+.fila-acao:hover:not(:disabled),
+.fila-acao:focus-visible {
+  background-color: #2a2f3a;
+}
+
+.fila-acao:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

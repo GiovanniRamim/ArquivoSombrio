@@ -17,6 +17,9 @@
 
 .playlist-tab-content {
   padding-top: 0.75rem;
+  --tabela-altura: 30vh;
+  height: var(--tabela-altura);
+
 }
 
 .tabela-acoes {
