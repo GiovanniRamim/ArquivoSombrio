@@ -9,6 +9,7 @@ import { MusicPlayerComponent } from '../../ui/feature/music-player/music-player
 import { QueueComponent } from '../../ui/feature/queue/queue.component';
 import { WmpButtonComponent } from '../../ui/components/button/button.component';
 import { WmpButtonDirective } from '../../directives/feature/modalButton.directive';
+import { PlayDirective } from '../../directives/feature/musicplayer/play.directive';
 
 @Component({
   selector: 'app-musica',
@@ -20,7 +21,8 @@ import { WmpButtonDirective } from '../../directives/feature/modalButton.directi
     MusicPlayerComponent,
     QueueComponent,
     WmpButtonDirective,
-    WmpButtonComponent
+    WmpButtonComponent,
+    PlayDirective
   ],
   templateUrl: './musica.component.html',
   styleUrl: './musica.component.css',

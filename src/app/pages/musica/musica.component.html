@@ -7,9 +7,10 @@
     <div class="songs-panel">
       <app-tabela [caminho]="caminho">
         <ng-template #acoes let-linha>
-            <button type="button" class="tabela-acao" aria-label="Tocar música" title="Tocar música"
-              (click)="tocar(linha)">▶</button>
-            <arq-button open-modal rotulo="Fila" [fundoTransparente]="false" [fecharAoClicarFora]="true" [mostrarBotaoFechar]="false">
+          <div class="line-actions">
+            <arq-button play [musica]="linha"></arq-button>
+            <arq-button open-modal rotulo="Encantamentos" [fundoTransparente]="false" [fecharAoClicarFora]="true"
+              [mostrarBotaoFechar]="false">
               <div class="tabela-acao-container">
                 <button type="button" class="tabela-acao" aria-label="Abrir no YouTube" title="Abrir no YouTube"
                   (click)="acessarNoYoutube(linha)">↗</button>
@@ -19,47 +20,32 @@
                 <button type="button" class="tabela-acao" aria-label="Adicionar à fila" title="Adicionar à fila"
                   (click)="adicionarNaFila(linha)">➕</button>
               </div>
-          </arq-button>
+            </arq-button>
+          </div>
         </ng-template>
       </app-tabela>
     </div>
     <div class="playlist-panel">
       <div class="playlist-tabs" role="tablist" aria-label="Conteúdo musical">
-        <arq-button
-          #aba
-          rotulo="Playlists"
-          buttonRole="tab"
-          buttonId="playlists-tab"
-          [ariaControls]="'playlist-panel-content'"
-          [ariaSelected]="abaSelecionada === 'playlists'"
-          [buttonTabIndex]="abaSelecionada === 'playlists' ? 0 : -1"
-          (acionar)="selecionarAba('playlists')"
+        <arq-button #aba rotulo="Playlists" buttonRole="tab" buttonId="playlists-tab"
+          [ariaControls]="'playlist-panel-content'" [ariaSelected]="abaSelecionada === 'playlists'"
+          [buttonTabIndex]="abaSelecionada === 'playlists' ? 0 : -1" (acionar)="selecionarAba('playlists')"
           (keydown)="navegarAbas($event, 'playlists')">
         </arq-button>
-        <arq-button
-          #aba
-          rotulo="Fila"
-          buttonRole="tab"
-          buttonId="fila-tab"
-          [ariaControls]="'playlist-panel-content'"
-          [ariaSelected]="abaSelecionada === 'fila'"
-          [buttonTabIndex]="abaSelecionada === 'fila' ? 0 : -1"
-          (acionar)="selecionarAba('fila')"
-          (keydown)="navegarAbas($event, 'fila')">
+        <arq-button #aba rotulo="Fila" buttonRole="tab" buttonId="fila-tab" [ariaControls]="'playlist-panel-content'"
+          [ariaSelected]="abaSelecionada === 'fila'" [buttonTabIndex]="abaSelecionada === 'fila' ? 0 : -1"
+          (acionar)="selecionarAba('fila')" (keydown)="navegarAbas($event, 'fila')">
         </arq-button>
       </div>
-      <section
-        id="playlist-panel-content"
-        class="playlist-tab-content"
-        role="tabpanel"
+      <section id="playlist-panel-content" class="playlist-tab-content" role="tabpanel"
         [attr.aria-labelledby]="abaSelecionada === 'playlists' ? 'playlists-tab' : 'fila-tab'">
         @if (abaSelecionada === 'playlists') {
-          <app-playlist></app-playlist>
+        <app-playlist></app-playlist>
         } @else {
-          <app-queue></app-queue>
+        <app-queue></app-queue>
         }
       </section>
     </div>
-    
+
   </section>
 </div>

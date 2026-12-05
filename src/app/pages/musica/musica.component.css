@@ -5,7 +5,7 @@
 
 .songs-panel {
   width: 100%;
-  --tabela-altura: 40vh;
+  --tabela-altura: 30vh;
   height: var(--tabela-altura);
 }
 
@@ -53,4 +53,11 @@
   gap: 0.25rem;
   margin-bottom: 0.5rem;
   flex-direction: column;
+}
+
+.line-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;;
+  flex-wrap: wrap;
 }
