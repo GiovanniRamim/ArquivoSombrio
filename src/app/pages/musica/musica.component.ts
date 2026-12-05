@@ -3,11 +3,15 @@ import { TabelaComponent, AcaoLinha } from '../../ui/components/tabela/tabela.co
 import { Musica } from '../../models/musica.model';
 import { PlaylistService } from '../../services/feature/musicPlayer/playlist/playlist.service';
 import { QueueService } from '../../services/feature/musicPlayer/queue/queue.service';
+import { ModalComponent } from '../../ui/components/modal/modal.component';
+import { PlaylistComponent } from '../../ui/feature/playlist/playlist.component';
+import { MusicPlayerComponent } from '../../ui/feature/music-player/music-player.component';
+import { QueueComponent } from '../../ui/feature/queue/queue.component';
 
 @Component({
   selector: 'app-musica',
   standalone: true,
-  imports: [TabelaComponent],
+  imports: [TabelaComponent, ModalComponent, PlaylistComponent, MusicPlayerComponent, QueueComponent],
   templateUrl: './musica.component.html',
   styleUrl: './musica.component.css',
 })

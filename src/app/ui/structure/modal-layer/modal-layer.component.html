@@ -5,7 +5,7 @@
 
     <app-modal #playerModal id="player-modal" class="player-modal" aria-label="Player">
         <span cabecalho class="titulo-modal">Player</span>
-        <app-music-player></app-music-player>
+        <app-music-player [mostrarYoutubeBtn]="false"></app-music-player>
 
         <div class="control-section">
                 <button type="button" class="playlist-toggle" (click)="abrirFila()"
@@ -17,8 +17,6 @@
                 <button type="button" class="playlist-save-toggle" (click)="alternarMusicaAtualNaPlaylist()"
                     [disabled]="musicaAtualSemPlaylist" [attr.aria-label]="rotuloMusicaAtualNaPlaylist"
                     [title]="rotuloMusicaAtualNaPlaylist">{{ iconeMusicaAtualNaPlaylist }}</button>
-                <button type="button" class="video-toggle" (click)="abrirVideo()" [disabled]="!player.current()"
-                    aria-label="Abrir vídeo da música atual" title="Abrir vídeo">▣</button>
 
                 <button type="button" class="volume-toggle" (click)="volumeAberto = !volumeAberto"
                     [attr.aria-expanded]="volumeAberto">🔊</button>
@@ -27,23 +25,5 @@
                         (input)="player.setVolume(+$any($event.target).value)" />
                 }
             </div>
-    </app-modal>
-
-    <app-modal #videoModal class="video-modal" role="dialog" aria-label="Vídeo da música atual"
-        [attr.aria-hidden]="!videoAberto">
-        <span cabecalho class="titulo-modal">{{ tituloVideo }}</span>
-        <div class="yt-box">
-            <div id="yt-player"></div>
-        </div>
-    </app-modal>
-
-    <app-modal #filaModal id="queue-modal" class="queue-modal" aria-label="Fila de reprodução">
-        <span cabecalho class="titulo-modal">Fila de reprodução</span>
-        <app-queue></app-queue>
-    </app-modal>
-
-    <app-modal #playlistsModal id="playlists-modal" class="playlists-modal" aria-label="Gerenciar playlists">
-        <span cabecalho class="titulo-modal">Playlists</span>
-        <app-playlist></app-playlist>
     </app-modal>
 </div>

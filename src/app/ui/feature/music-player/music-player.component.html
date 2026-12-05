@@ -1,17 +1,13 @@
 <section class="music-player">
+
+    <span>{{ fmt(player.currentTime()) }}</span>
+
+
     <div class="info">
-        @if (player.current(); as musica) {
-            <strong class="titulo">{{ musica.titulo || 'Música sem título' }}</strong>
-            @if (musica.artista) {
-                <span class="artista">{{ musica.artista }}</span>
-            }
-        } @else {
-            <strong class="titulo">Nenhuma música</strong>
-        }
+        <strong class="titulo" song-title></strong>
     </div>
 
     <div class="duration">
-        <span>{{ fmt(player.currentTime()) }}</span>
         <input type="range" class="progresso" min="0" step="1" [max]="player.duration() || 0" [value]="player.currentTime()"
             (input)="player.seek(+$any($event.target).value)" />
         <span>{{ fmt(player.duration()) }}</span>
@@ -23,5 +19,6 @@
         <arq-button adicionar [musica]="musicaAtual()"></arq-button>
         <arq-button adicionarPlaylist [musica]="musicaAtual()"></arq-button>
         <button type="button" (click)="queue.next()" aria-label="Próxima">⏭</button>
+        <arq-button youtube-btn></arq-button>
     </div>
 </section>

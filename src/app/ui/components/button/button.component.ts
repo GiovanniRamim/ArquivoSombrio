@@ -1,7 +1,8 @@
-import { Component, EventEmitter, HostListener, Input, Output, ViewChild, computed, effect, inject } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, HostListener, Input, Output, ViewChild, computed, effect, inject } from '@angular/core';
 import { DIRECTIVE_BUTTON } from './directive-button.token';
 import { ArcButtonDirective } from '../../../directives/feature/open-modal.directive';
 import { PlaylistAdicionarDirective } from '../../../directives/feature/playlist/playlistAdicionar.directive';
+import { YoutubeBtnDirective } from '../../../directives/feature/musicplayer/youtube-btn.directive';
 import { ModalComponent } from '../modal/modal.component';
 import { PlaylistSelectorComponent } from '../../feature/playlistSelector/playlist-selector.component';
 
@@ -10,8 +11,9 @@ import { PlaylistSelectorComponent } from '../../feature/playlistSelector/playli
   standalone: true,
   imports: [ModalComponent, PlaylistSelectorComponent],
   templateUrl: './button.component.html',
+  styleUrl: './button.component.css',
 })
-export class ButtonComponent {
+export class ButtonComponent implements AfterViewInit {
   /** Texto fixo do botão; se ausente, usa o ícone da diretiva. */
   @Input() rotulo?: string;
 
@@ -25,6 +27,9 @@ export class ButtonComponent {
   readonly playlistAdicionar = this.directive instanceof PlaylistAdicionarDirective
     ? this.directive
     : null;
+
+  /** Diretiva que abre o modal do vídeo, se presente. */
+  readonly youtubeBtn = this.directive instanceof YoutubeBtnDirective ? this.directive : null;
 
   /** Ícone reativo: acompanha o signal da diretiva escolhida. */
   readonly icone = computed(() => this.directive?.icone() ?? '');
@@ -41,11 +46,19 @@ export class ButtonComponent {
   constructor() {
     // sincroniza o modal com o estado `aberto` da diretiva
     effect(() => {
-      const aberto = this.openModal?.aberto() ?? false;
+      const aberto = this.openModal?.aberto() ?? this.youtubeBtn?.aberto() ?? false;
       if (!this.modal) return;
-      if (aberto) this.modal.abrir();
-      else this.modal.fechar();
+      if (aberto) {
+        this.modal.abrir();
+        this.youtubeBtn?.atualizarTamanhoVideo();
+      } else {
+        this.modal.fechar();
+      }
     });
+  }
+
+  ngAfterViewInit(): void {
+    if (this.youtubeBtn) void this.youtubeBtn.inicializarPlayer();
   }
 
   onClick(): void {
@@ -61,5 +74,6 @@ export class ButtonComponent {
 
   fecharModal(): void {
     this.openModal?.fechar();
+    this.youtubeBtn?.fechar();
   }
 }

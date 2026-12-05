@@ -97,6 +97,7 @@ export class PlayerService {
   }
 
   setCurrent(musica: MusicaPlayer | null): void {
+    this.duration.set(0);
     this.currentSubject.next(musica);
   }
 

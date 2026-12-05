@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, ViewChild, inject } from '@angular/core';
+import { Component, ViewChild, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ModalComponent } from '../../components/modal/modal.component';
 import { MusicPlayerComponent } from '../../feature/music-player/music-player.component';
@@ -15,7 +15,7 @@ import { PlaylistService } from '../../../services/feature/musicPlayer/playlist/
   templateUrl: './modal-layer.component.html',
   styleUrls: ['./modal-layer.component.css']
 })
-export class ModalLayerComponent implements AfterViewInit {
+export class ModalLayerComponent {
   player = inject(PlayerService);
   private readonly playlistService = inject(PlaylistService);
   readonly playlistAtual = toSignal(this.playlistService.playlistAtual, { initialValue: null });
@@ -42,10 +42,6 @@ export class ModalLayerComponent implements AfterViewInit {
 
   get playlistsAberta(): boolean {
     return this.playlistsModal?.aberto ?? false;
-  }
-
-  ngAfterViewInit() {
-    this.player.init('yt-player');
   }
 
   abrirPlayer(): void {
@@ -103,6 +99,7 @@ export class ModalLayerComponent implements AfterViewInit {
     return new Musica(musica.artista ?? '', musica.titulo, musica.link);
   }
 
+  /*
   abrirVideo(): void {
     this.videoModal?.abrir();
     this.atualizarTamanhoVideo();
@@ -122,4 +119,5 @@ export class ModalLayerComponent implements AfterViewInit {
     const height = Math.max(200, Math.round(width * 9 / 16));
     this.player.setVideoSize(width, height);
   }
+  */
 }

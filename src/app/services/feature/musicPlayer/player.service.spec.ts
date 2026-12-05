@@ -39,6 +39,19 @@ describe('PlayerService', () => {
     });
   });
 
+  it('clears the previous track duration when the current track changes', () => {
+    player.duration.set(185);
+
+    player.setCurrent({
+      id: 'dQw4w9WgXcQ',
+      titulo: 'Never Gonna Give You Up',
+      artista: 'Rick Astley',
+      link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    });
+
+    expect(player.duration()).toBe(0);
+  });
+
   it('keeps the current track separate while adding queued tracks', () => {
     const currentLink = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
     const queuedLink = 'https://www.youtube.com/watch?v=9bZkp7q19f0';

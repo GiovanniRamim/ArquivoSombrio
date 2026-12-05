@@ -1,6 +1,16 @@
 <div class="musica-layout">
   <section class="pagina">
     <h1 class="titulo">Gothify 𓂀</h1>
-    <app-tabela [caminho]="caminho" [acoes]="acoes"></app-tabela>
+    <div class="player-panel">
+      <app-music-player></app-music-player>
+    </div>
+    <div class="songs-panel">
+      <app-tabela [caminho]="caminho" [acoes]="acoes"></app-tabela>
+    </div>
+    <div class="playlist-panel">
+      <app-playlist></app-playlist>
+      <app-queue></app-queue>
+    </div>
+    
   </section>
 </div>

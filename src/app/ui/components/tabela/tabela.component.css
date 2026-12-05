@@ -4,7 +4,7 @@
 
 .tabela-wrapper {
   overflow: auto;
-  height: 80vh;
+  height: var(--tabela-altura, 10em);
   border: 1px solid #2a2f3a;
   border-radius: 8px;
 }

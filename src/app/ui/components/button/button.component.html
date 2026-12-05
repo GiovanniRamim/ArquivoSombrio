@@ -1,20 +1,39 @@
-<button type="button" class="arq-button" (click)="onClick()">{{ texto() }}</button>
+<button
+  type="button"
+  class="arq-button"
+  [disabled]="youtubeBtn ? !youtubeBtn.habilitado() : false"
+  [attr.aria-label]="youtubeBtn ? 'Abrir vídeo da música atual' : null"
+  [attr.aria-expanded]="youtubeBtn?.aberto() ?? openModal?.aberto() ?? null"
+  (click)="onClick()">{{ texto() }}</button>
 
-@if (openModal) {
+@if (openModal || youtubeBtn) {
   <app-modal
-    [fundoTransparente]="openModal.fundoTransparente()"
-    [fecharAoClicarFora]="openModal.fecharAoClicarFora()"
-    [mostrarBotaoFechar]="openModal.mostrarBotaoFechar()"
+    [class.video-modal]="!!youtubeBtn"
+    [attr.role]="youtubeBtn ? 'dialog' : null"
+    [attr.aria-label]="youtubeBtn ? 'Vídeo da música atual' : null"
+    [attr.aria-hidden]="youtubeBtn ? !youtubeBtn.aberto() : null"
+    [fundoTransparente]="openModal?.fundoTransparente() ?? false"
+    [fecharAoClicarFora]="openModal?.fecharAoClicarFora() ?? false"
+    [mostrarBotaoFechar]="openModal?.mostrarBotaoFechar() ?? true"
     (fechado)="fecharModal()">
+    @if (youtubeBtn) {
+      <ng-container cabecalho>
+        <span class="titulo-modal">{{ youtubeBtn.tituloVideo }}</span>
+      </ng-container>
+    }
     @if (playlistAdicionar) {
       <ng-container cabecalho>
         <span>Adicionar música a uma playlist</span>
       </ng-container>
     }
-    @if (playlistAdicionar; as adicionarPlaylist) {
+    @if (youtubeBtn) {
+      <div class="yt-box">
+        <div id="yt-player"></div>
+      </div>
+    } @else if (playlistAdicionar) {
       <app-playlist-selector
-        [playlists]="adicionarPlaylist.playlists()"
-        (playlistSelecionada)="adicionarPlaylist.selecionarPlaylist($event)" />
+        [playlists]="playlistAdicionar.playlists()"
+        (playlistSelecionada)="playlistAdicionar.selecionarPlaylist($event)" />
     } @else {
       <ng-content></ng-content>
     }
