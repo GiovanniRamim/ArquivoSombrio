@@ -4,7 +4,7 @@ import { QueueService } from '../feature/musicPlayer/queue/queue.service';
 
 @Injectable({ providedIn: 'root' })
 export class PaginaService {
-  private readonly paginaSubject = new BehaviorSubject<string>('inicio');
+  private readonly paginaSubject = new BehaviorSubject<string>('musica');
   private readonly queue = inject(QueueService);
 
   /** Página atualmente selecionada, emitida sempre que muda. */
