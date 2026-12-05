@@ -9,6 +9,16 @@
   height: var(--tabela-altura);
 }
 
+.playlist-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid #2a2f3a;
+}
+
+.playlist-tab-content {
+  padding-top: 0.75rem;
+}
+
 .tabela-acoes {
   display: flex;
   flex-wrap: wrap;

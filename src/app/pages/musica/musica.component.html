@@ -24,8 +24,41 @@
       </app-tabela>
     </div>
     <div class="playlist-panel">
-      <app-playlist></app-playlist>
-      <app-queue></app-queue>
+      <div class="playlist-tabs" role="tablist" aria-label="Conteúdo musical">
+        <arq-button
+          #aba
+          rotulo="Playlists"
+          buttonRole="tab"
+          buttonId="playlists-tab"
+          [ariaControls]="'playlist-panel-content'"
+          [ariaSelected]="abaSelecionada === 'playlists'"
+          [buttonTabIndex]="abaSelecionada === 'playlists' ? 0 : -1"
+          (acionar)="selecionarAba('playlists')"
+          (keydown)="navegarAbas($event, 'playlists')">
+        </arq-button>
+        <arq-button
+          #aba
+          rotulo="Fila"
+          buttonRole="tab"
+          buttonId="fila-tab"
+          [ariaControls]="'playlist-panel-content'"
+          [ariaSelected]="abaSelecionada === 'fila'"
+          [buttonTabIndex]="abaSelecionada === 'fila' ? 0 : -1"
+          (acionar)="selecionarAba('fila')"
+          (keydown)="navegarAbas($event, 'fila')">
+        </arq-button>
+      </div>
+      <section
+        id="playlist-panel-content"
+        class="playlist-tab-content"
+        role="tabpanel"
+        [attr.aria-labelledby]="abaSelecionada === 'playlists' ? 'playlists-tab' : 'fila-tab'">
+        @if (abaSelecionada === 'playlists') {
+          <app-playlist></app-playlist>
+        } @else {
+          <app-queue></app-queue>
+        }
+      </section>
     </div>
     
   </section>

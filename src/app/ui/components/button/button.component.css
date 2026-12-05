@@ -5,6 +5,28 @@
   --modal-altura-max: none;
 }
 
+.arq-button[role="tab"] {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background-color: transparent;
+  color: #c9d1d9;
+  cursor: pointer;
+  font: inherit;
+}
+
+.arq-button[role="tab"][aria-selected="true"] {
+  border-color: #2a2f3a;
+  background-color: #222733;
+  color: #fff;
+}
+
+.arq-button[role="tab"]:focus-visible {
+  outline: 2px solid #c9d1d9;
+  outline-offset: -2px;
+}
+
 .titulo-modal {
   overflow: hidden;
   text-overflow: ellipsis;

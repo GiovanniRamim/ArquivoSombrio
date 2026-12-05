@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, QueryList, ViewChildren, inject } from '@angular/core';
 import { TabelaComponent } from '../../ui/components/tabela/tabela.component';
 import { Musica } from '../../models/musica.model';
 import { PlaylistService } from '../../services/feature/musicPlayer/playlist/playlist.service';
@@ -26,9 +26,39 @@ import { WmpButtonDirective } from '../../directives/feature/modalButton.directi
   styleUrl: './musica.component.css',
 })
 export class MusicaComponent {
+  @ViewChildren('aba', { read: ElementRef }) private botoesAbas?: QueryList<ElementRef<HTMLElement>>;
+
   caminho = 'assets/musica.csv';
+  abaSelecionada: 'playlists' | 'fila' = 'playlists';
   private readonly queueService = inject(QueueService);
   private readonly playlistService = inject(PlaylistService);
+
+  selecionarAba(aba: 'playlists' | 'fila'): void {
+    this.abaSelecionada = aba;
+  }
+
+  navegarAbas(event: KeyboardEvent, aba: 'playlists' | 'fila'): void {
+    let indice: number;
+
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowLeft':
+        indice = aba === 'playlists' ? 1 : 0;
+        break;
+      case 'Home':
+        indice = 0;
+        break;
+      case 'End':
+        indice = 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    this.abaSelecionada = indice === 0 ? 'playlists' : 'fila';
+    this.botoesAbas?.get(indice)?.nativeElement.querySelector('button')?.focus();
+  }
 
   tocar(musica: Record<string, string>): void {
     const link = musica['Link'];

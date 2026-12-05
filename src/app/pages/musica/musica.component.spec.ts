@@ -34,4 +34,14 @@ describe('MusicaComponent', () => {
       new Musica('Artista A', 'Música A', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
     ]);
   });
+
+  it('switches the active playlist panel tab with the keyboard', () => {
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+    spyOn(event, 'preventDefault');
+
+    component.navegarAbas(event, 'playlists');
+
+    expect(component.abaSelecionada).toBe('fila');
+    expect(event.preventDefault).toHaveBeenCalled();
+  });
 });

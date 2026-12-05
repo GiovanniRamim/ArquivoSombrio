@@ -1,6 +1,11 @@
 <button
+  [attr.id]="buttonId"
   type="button"
   class="arq-button"
+  [attr.role]="buttonRole"
+  [attr.tabindex]="buttonTabIndex"
+  [attr.aria-controls]="ariaControls"
+  [attr.aria-selected]="ariaSelected"
   [disabled]="youtubeBtn ? !youtubeBtn.habilitado() : false"
   [attr.aria-label]="youtubeBtn ? 'Abrir vídeo da música atual' : null"
   [attr.aria-expanded]="youtubeBtn?.aberto() ?? openModal?.aberto() ?? null"

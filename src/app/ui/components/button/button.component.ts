@@ -17,6 +17,12 @@ export class WmpButtonComponent implements AfterViewInit {
   /** Texto fixo do botão; se ausente, usa o ícone da diretiva. */
   @Input() rotulo?: string;
 
+  @Input() buttonId?: string;
+  @Input() buttonRole?: string;
+  @Input() buttonTabIndex?: number;
+  @Input() ariaControls?: string;
+  @Input() ariaSelected?: boolean;
+
   /** Apenas a primeira diretiva do elemento; null se não houver. */
   readonly directive = inject(DIRECTIVE_BUTTON, { self: true, optional: true })?.[0] ?? null;
 
