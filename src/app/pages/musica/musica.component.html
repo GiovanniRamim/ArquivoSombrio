@@ -9,16 +9,16 @@
         <ng-template #acoes let-linha>
           <div class="line-actions">
             <arq-button play [musica]="linha"></arq-button>
-            <arq-button open-modal rotulo="Encantamentos" [fundoTransparente]="false" [fecharAoClicarFora]="true"
+            <arq-button open-modal rotulo="..." [fundoTransparente]="false" [fecharAoClicarFora]="true"
               [mostrarBotaoFechar]="false">
               <div class="tabela-acao-container">
                 <button type="button" class="tabela-acao" aria-label="Abrir no YouTube" title="Abrir no YouTube"
-                  (click)="acessarNoYoutube(linha)">↗</button>
+                  (click)="acessarNoYoutube(linha)">Abrir no YouTube ↗</button>
                 <button type="button" class="tabela-acao" [attr.aria-label]="rotuloPlaylistAtual(linha)"
                   [title]="rotuloPlaylistAtual(linha)" [disabled]="!podeAdicionarNaPlaylistAtual()"
                   (click)="alternarNaPlaylistAtual(linha)">{{ iconePlaylistAtual(linha) }}</button>
                 <button type="button" class="tabela-acao" aria-label="Adicionar à fila" title="Adicionar à fila"
-                  (click)="adicionarNaFila(linha)">➕</button>
+                  (click)="adicionarNaFila(linha)">Adicionar à fila ➕</button>
               </div>
             </arq-button>
           </div>
