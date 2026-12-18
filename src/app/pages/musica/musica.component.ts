@@ -31,7 +31,7 @@ export class MusicaComponent {
   @ViewChildren('aba', { read: ElementRef }) private botoesAbas?: QueryList<ElementRef<HTMLElement>>;
 
   caminho = 'assets/musica.csv';
-  abaSelecionada: 'playlists' | 'fila' = 'playlists';
+  abaSelecionada: 'playlists' | 'fila' = 'fila';
   private readonly queueService = inject(QueueService);
   private readonly playlistService = inject(PlaylistService);
 
